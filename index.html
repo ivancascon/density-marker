@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Density Marker — timeline annotations</title>
+<meta name="application-name" content="Density Marker" />
+<meta name="apple-mobile-web-app-title" content="Density Marker" />
+<meta name="theme-color" content="#15171C" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E1014; --ink-2:#15181E; --ink-3:#1F242D; --ink-line:#2A2F39;
+  --ink-muted:#8A909C; --ink-dim:#5B626E;
+  --paper:#15171C; --paper-2:#1C2027; --paper-3:#262B34; --paper-line:#2D323C;
+  --surface:#1C2027; --line-hover:#3A414E;
+  --text:#E8EAED; --text-soft:#9AA0AB; --text-faint:#6C727C;
+  --accent:#E8EAED; --accent-deep:#FFFFFF; --accent-wash:#23272F; --accent-line:#3C434E;
+  --ok:#C8CCD2; --warn:#C8CCD2;
+  --font-ui:'Schibsted Grotesk',system-ui,-apple-system,sans-serif;
+  --font-read:'Newsreader',Georgia,'Times New Roman',serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --rail-w:236px;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 22px rgba(0,0,0,.38);
+  --shadow-lg:0 14px 50px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font-ui); color:var(--text); background:var(--paper);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;color:inherit}
+::selection{background:var(--accent-wash)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* ---------- shell ---------- */
+.shell{display:flex;height:100vh;height:100dvh}
+
+/* ---------- main ---------- */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column;background:var(--paper);min-width:0}
+#viewRoot{flex:1;min-height:0;display:flex;flex-direction:column}
+.topbar{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;
+  padding:13px 22px;border-bottom:1px solid var(--paper-line);flex:none;background:var(--paper);
+}
+.tb-left{display:flex;align-items:center;gap:11px;min-width:0}
+.tb-left .glyph{flex:none;width:34px;height:34px;border-radius:9px;background:var(--ink-2);border:1px solid var(--ink-line);display:grid;place-items:center}
+.brand-text{min-width:0;line-height:1}
+.brand-text .name{font-weight:700;font-size:18px;letter-spacing:-.02em;display:block}
+.brand-text .sub{display:block;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint);margin-top:3px;font-weight:500}
+.tb-center{display:flex;align-items:center;gap:7px;justify-content:center;min-width:0}
+.title-edit{font:inherit;font-size:13px;font-weight:500;text-align:center;border:1px solid transparent;border-radius:7px;padding:6px 12px;background:transparent;max-width:min(40vw,440px);min-width:120px;color:var(--text-soft)}
+.title-edit:hover{background:var(--paper-2);color:var(--text)}
+.title-edit:focus{background:var(--surface);border-color:var(--paper-line);outline:none;color:var(--text)}
+.saved-dot{width:7px;height:7px;border-radius:50%;background:var(--text-soft);flex:none}
+.tb-right{display:flex;gap:4px;align-items:center;justify-content:flex-end}
+.icon-btn{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--text-soft);transition:.13s}
+.icon-btn:hover{background:var(--paper-2);color:var(--text)}
+.tag{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-soft);background:var(--paper-2);border:1px solid var(--paper-line);padding:4px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
+
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:8px;font-size:13.5px;font-weight:600;border:1px solid var(--paper-line);background:var(--surface);color:var(--text);transition:.14s;line-height:1;white-space:nowrap}
+.btn:hover{border-color:var(--line-hover);background:var(--paper-2)}
+.btn svg{flex:none}
+.btn.primary{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-deep);border-color:var(--accent-deep)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:var(--paper-2)}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:7px}
+.btn.danger:hover{color:var(--accent-deep);border-color:var(--accent-line);background:var(--accent-wash)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:disabled:hover{background:var(--surface);border-color:var(--paper-line)}
+
+.scroll{overflow-y:auto;flex:1;min-height:0}
+.scroll::-webkit-scrollbar{width:11px}
+.scroll::-webkit-scrollbar-thumb{background:#2D323C;border-radius:10px;border:3px solid var(--paper)}
+.scroll::-webkit-scrollbar-thumb:hover{background:#3A414E}
+
+/* ---------- empty state ---------- */
+.empty{max-width:760px;margin:0 auto;padding:56px 28px 80px}
+.empty-h{font-family:var(--font-read);font-size:34px;line-height:1.12;font-weight:500;letter-spacing:-.01em;color:var(--text);max-width:18ch}
+.empty-h em{font-style:italic;color:var(--accent)}
+.empty-p{color:var(--text-soft);font-size:15px;line-height:1.55;margin-top:14px;max-width:54ch}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+.hero-choice{display:flex;align-items:center;gap:18px;width:100%;text-align:left;border:1px solid var(--accent);background:linear-gradient(180deg,var(--accent-wash),var(--surface));border-radius:18px;padding:22px 24px;transition:.16s;box-shadow:var(--shadow)}
+.hero-choice:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:var(--accent)}
+.hero-ico{flex:none;width:52px;height:52px;border-radius:13px;display:grid;place-items:center;background:var(--accent);color:var(--ink)}
+.hero-txt{flex:1;min-width:0}
+.hero-txt h3{font-size:21px;font-weight:600;letter-spacing:-.02em;color:var(--text)}
+.hero-txt span{display:block;font-size:13.5px;color:var(--text-soft);margin-top:3px}
+.hero-arrow{flex:none;color:var(--accent)}
+.choices-sec{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.choices-sec.one{grid-template-columns:1fr}
+.choice{
+  text-align:left;border:1px solid var(--paper-line);background:var(--surface);border-radius:14px;padding:16px;
+  transition:.16s;position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;
+}
+.choice:hover{border-color:var(--line-hover);transform:translateY(-2px);box-shadow:var(--shadow)}
+.choice .ico{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--paper-2);color:var(--text)}
+.choice h3{font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+.choice p{font-size:12px;color:var(--text-soft);line-height:1.4;margin-top:3px}
+.dropzone{margin-top:26px;border:1.5px dashed var(--paper-line);border-radius:14px;padding:20px;text-align:center;color:var(--text-soft);font-size:13px;transition:.15s}
+.dropzone.over{border-color:var(--accent);background:var(--accent-wash);color:var(--accent)}
+
+/* ---------- transport ---------- */
+.transport{
+  flex:none;background:var(--ink);color:#E8E9EC;padding:13px 22px;display:flex;align-items:center;gap:16px;
+}
+.tp-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ink-3);color:#fff;flex:none;transition:.14s}
+.tp-btn:hover{background:var(--ink-line)}
+.tp-btn.rec{background:var(--accent)}
+.tp-btn.rec:hover{background:var(--accent-deep)}
+.tp-btn.big{width:50px;height:50px}
+.media-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.wave-wrap{width:100%;height:44px;position:relative;cursor:pointer}
+.wave-wrap canvas{width:100%;height:100%;display:block}
+.ruler{width:100%;height:16px;display:block}
+.wave-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink-dim);font-size:12px;font-family:var(--font-mono)}
+.tc{font-family:var(--font-mono);font-size:13px;color:#fff;flex:none;letter-spacing:-.01em;white-space:nowrap;display:flex;align-items:center}
+.tc .sep{color:var(--ink-dim);margin:0 5px}
+.tc-cur-in{font-family:var(--font-mono);font-size:13px;color:#fff;background:transparent;border:1px solid transparent;border-radius:6px;padding:3px 6px;width:108px;text-align:center;outline:none;letter-spacing:-.01em}
+.tc-cur-in:hover:not(:disabled){background:var(--ink-3)}
+.tc-cur-in:focus{background:var(--ink-2);border-color:var(--ink-line)}
+.tc-cur-in:disabled{opacity:.5}
+.rate-btn{font-family:var(--font-mono);font-size:12px;color:#C8CBD2;background:var(--ink-3);border-radius:7px;padding:7px 9px;flex:none}
+.rate-btn:hover{color:#fff;background:var(--ink-line)}
+.rate-btn.on{background:#fff;color:var(--ink)}
+.rec-meter{flex:1;height:46px;display:flex;align-items:center;gap:2px;min-width:0}
+.rec-meter .bar{flex:1;background:var(--accent);border-radius:2px;min-height:2px;opacity:.85;transition:height .07s}
+.rec-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;animation:pulse 1.3s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ---------- video stage ---------- */
+.video-stage{position:relative;background:#000;border-bottom:1px solid var(--ink-line);display:flex;align-items:center;justify-content:center;max-height:44vh;min-height:150px;overflow:hidden;cursor:pointer}
+#audio{display:none}
+.video-stage>#audio{display:block;max-width:100%;max-height:44vh;width:auto;height:auto;background:#000}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:2px;padding:0 22px;border-bottom:1px solid var(--paper-line);flex:none;background:var(--paper)}
+.tab{padding:13px 14px;font-size:13.5px;font-weight:600;color:var(--text-soft);border-bottom:2px solid transparent;margin-bottom:-1px;transition:.14s;display:flex;align-items:center;gap:7px}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--text);border-color:var(--accent)}
+.tab .count{font-family:var(--font-mono);font-size:11px;background:var(--paper-2);padding:1px 6px;border-radius:10px;color:var(--text-soft);font-weight:500}
+
+/* ---------- transcript ---------- */
+.transcript{max-width:780px;margin:0 auto;padding:26px 28px 120px}
+.hint{font-size:12.5px;color:var(--text-faint);font-family:var(--font-mono);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.seg{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:9px 12px;border-radius:10px;margin:0 -12px;transition:background .12s;position:relative}
+.seg:hover{background:var(--paper-2)}
+.seg.is-playing{background:var(--accent-wash)}
+.seg.is-playing::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--accent)}
+.seg-meta{display:flex;flex-direction:column;gap:5px;align-items:flex-start;padding-top:3px}
+.seg-tc{font-family:var(--font-mono);font-size:11.5px;color:var(--text-faint);background:transparent;border-radius:5px;padding:2px 4px;margin-left:-4px;transition:.12s;cursor:pointer}
+.seg-tc:hover{color:var(--accent-deep);background:var(--surface)}
+.seg.is-playing .seg-tc{color:var(--accent-deep)}
+.spk-chip{font-size:11px;font-weight:600;letter-spacing:.01em;padding:2px 7px;border-radius:20px;white-space:nowrap;cursor:pointer;border:1px solid transparent;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.seg-body{min-width:0}
+.seg-text{font-family:var(--font-read);font-size:17.5px;line-height:1.62;color:var(--text);outline:none;border-radius:6px;padding:1px 3px;margin:-1px -3px}
+.seg-text:focus{background:var(--surface);box-shadow:inset 0 0 0 1px var(--paper-line)}
+.seg-text.interim{color:var(--text-faint);font-style:italic}
+.seg-tools{position:absolute;right:8px;top:8px;display:none;gap:4px}
+.seg:hover .seg-tools{display:flex}
+.icon-btn{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--text-soft);background:var(--surface);border:1px solid var(--paper-line)}
+.icon-btn:hover{color:var(--accent-deep);border-color:var(--accent-line)}
+
+/* ---------- speakers ---------- */
+.panel{max-width:760px;margin:0 auto;padding:30px 28px 90px}
+.panel h2{font-family:var(--font-read);font-size:24px;font-weight:600;letter-spacing:-.01em}
+.panel .lede{color:var(--text-soft);font-size:14px;line-height:1.55;margin-top:8px;max-width:60ch}
+.spk-list{margin-top:26px;display:flex;flex-direction:column;gap:10px}
+.spk-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--paper-line);border-radius:12px;background:var(--surface)}
+.spk-swatch{width:14px;height:14px;border-radius:50%;flex:none}
+.spk-name-in{font:inherit;font-size:15px;font-weight:600;border:1px solid transparent;border-radius:7px;padding:7px 9px;flex:1;min-width:0;background:var(--paper)}
+.spk-name-in:focus{background:var(--surface);border-color:var(--paper-line);outline:none}
+.spk-stat{font-family:var(--font-mono);font-size:11.5px;color:var(--text-faint);white-space:nowrap}
+
+/* ---------- summary ---------- */
+.sum-empty{text-align:center;padding:30px 0}
+.sum-card{background:var(--surface);border:1px solid var(--paper-line);border-radius:14px;padding:4px 0;box-shadow:var(--shadow);overflow:hidden}
+.sum-sec{padding:22px 26px;border-bottom:1px solid var(--paper-line)}
+.sum-sec:last-child{border-bottom:none}
+.sum-sec .eyebrow{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-deep);font-weight:700;margin-bottom:11px;display:flex;align-items:center;gap:7px}
+.sum-overview{font-family:var(--font-read);font-size:19px;line-height:1.55;color:var(--text)}
+.sum-li{display:flex;gap:11px;font-size:14.5px;line-height:1.55;color:var(--text);padding:5px 0}
+.sum-li .dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:8px}
+.theme-tags{display:flex;flex-wrap:wrap;gap:8px}
+.theme-tag{font-size:13px;font-weight:600;background:var(--paper-2);border:1px solid var(--paper-line);padding:6px 12px;border-radius:20px}
+.hl-row{display:grid;grid-template-columns:64px 1fr;gap:14px;padding:7px 0;align-items:baseline}
+.hl-time{font-family:var(--font-mono);font-size:12px;color:var(--accent-deep);cursor:pointer;font-weight:500}
+.hl-time:hover{text-decoration:underline}
+.hl-note{font-size:14.5px;line-height:1.5}
+.spinner{width:18px;height:18px;border:2.5px solid var(--paper-line);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.note{font-size:12.5px;color:var(--text-soft);line-height:1.5;background:var(--paper-2);border:1px solid var(--paper-line);border-radius:10px;padding:12px 14px;display:flex;gap:10px}
+.note svg{flex:none;color:var(--warn);margin-top:1px}
+.note.err{background:#2A1618;border-color:#5A2C2E}
+.note.err svg{color:#F87171}
+
+/* ---------- subtitles ---------- */
+.opt-grid{display:flex;flex-wrap:wrap;gap:22px;margin-top:24px;align-items:flex-end}
+.opt{display:flex;flex-direction:column;gap:7px}
+.opt label{font-size:12px;font-weight:600;color:var(--text-soft);letter-spacing:.01em}
+.seg-ctrl{display:flex;border:1px solid var(--paper-line);border-radius:9px;overflow:hidden;background:var(--surface)}
+.seg-ctrl button{padding:9px 14px;font-size:13px;font-weight:600;color:var(--text-soft);border-right:1px solid var(--paper-line)}
+.seg-ctrl button:last-child{border-right:none}
+.seg-ctrl button.on{background:var(--accent);color:var(--ink)}
+.toggle{display:inline-flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;cursor:pointer}
+.switch{width:38px;height:22px;border-radius:20px;background:var(--paper-3);position:relative;transition:.16s;flex:none;border:1px solid var(--paper-line)}
+.switch::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#E8EAED;top:2px;left:2px;transition:.16s;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.toggle.on .switch{background:var(--accent);border-color:var(--accent)}
+.toggle.on .switch::after{left:18px}
+.preview{margin-top:26px;border:1px solid var(--paper-line);border-radius:12px;background:var(--ink);color:#D8DBE1;font-family:var(--font-mono);font-size:12.5px;line-height:1.7;padding:18px 20px;max-height:300px;overflow:auto;white-space:pre-wrap}
+.preview .idx{color:var(--ink-dim)}
+.preview .time{color:var(--accent)}
+
+/* ---------- timecode notes ---------- */
+.notes-wrap{padding:22px 28px 90px}
+.notes-wrap h2{font-family:var(--font-read);font-size:24px;font-weight:600;letter-spacing:-.01em}
+.notes-wrap .lede{color:var(--text-soft);font-size:14px;line-height:1.55;margin-top:8px;max-width:62ch}
+.cap{margin-top:22px;border:1px solid var(--paper-line);border-radius:14px;background:var(--surface);padding:14px;box-shadow:var(--shadow)}
+.cap-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cap-mode{display:flex;border:1px solid var(--paper-line);border-radius:9px;overflow:hidden;background:var(--paper-2);flex:none}
+.cap-mode button{padding:7px 12px;font-size:12.5px;font-weight:600;color:var(--text-soft);border-right:1px solid var(--paper-line);display:flex;align-items:center;gap:6px}
+.cap-mode button:last-child{border-right:none}
+.cap-mode button.on{background:var(--accent);color:var(--ink)}
+.cap-mode button:disabled{opacity:.4;cursor:not-allowed}
+.cap-clock{margin-left:auto;font-family:var(--font-mono);font-size:12.5px;color:var(--text-soft);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.cap-clock b{color:var(--accent);font-weight:500}
+.cap-clock .live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:capPulse 1.6s infinite}
+@keyframes capPulse{0%{box-shadow:0 0 0 0 rgba(34,211,238,.5)}70%{box-shadow:0 0 0 6px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
+.compose{display:flex;gap:9px;margin-top:14px;padding:12px;border:1px solid var(--paper-line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+.compose input{flex:1;border:1px solid var(--paper-line);border-radius:9px;background:var(--paper-2);padding:12px 14px;font-size:14.5px;font-family:var(--font-read);outline:none}
+.compose input:focus{border-color:var(--accent-line);background:var(--surface)}
+.cap-input-row{display:flex;gap:9px;margin-top:11px}
+.tc-src{margin-top:11px;padding:11px 12px;border:1px dashed var(--paper-line);border-radius:11px;background:var(--paper-2)}
+.tc-src-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.tc-port{border:1px solid var(--paper-line);border-radius:8px;background:var(--surface);padding:7px 9px;font-size:12.5px;font-family:var(--font-ui);color:var(--text);max-width:200px}
+.tc-or{font-size:12px;color:var(--text-faint)}
+.tc-manual{width:130px;border:1px solid var(--paper-line);border-radius:8px;background:var(--surface);padding:8px 10px;font-family:var(--font-mono);font-size:13px;letter-spacing:.02em;outline:none}
+.tc-manual:focus{border-color:var(--accent-line)}
+.tc-hint{margin-top:9px;font-size:11.5px;color:var(--text-soft);line-height:1.5}
+.sw-row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.sw-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);font-weight:600}
+.sw-display{font-family:var(--font-mono);font-size:16px;font-weight:500;color:var(--text);letter-spacing:.01em;padding:2px 4px}
+.sw-display.run{color:var(--accent)}
+.sw-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;font-size:12.5px;font-weight:600;border:1px solid var(--accent);background:var(--accent);color:var(--ink);transition:.13s}
+.sw-btn:hover{opacity:.88}
+.sw-btn.ghost{background:transparent;border-color:var(--paper-line);color:var(--text-soft)}
+.sw-btn.ghost:hover{border-color:var(--line-hover);background:var(--surface)}
+.cap-input-row input{flex:1;border:1px solid var(--paper-line);border-radius:9px;background:var(--paper-2);padding:11px 13px;font-size:14px;font-family:var(--font-read);outline:none}
+.cap-input-row input:focus{border-color:var(--accent-line);background:var(--surface)}
+.qtags{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.qtag{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 6px;border-radius:20px;font-size:12.5px;font-weight:600;border:1px solid var(--paper-line);background:var(--paper-2);color:var(--text);transition:.13s}
+.qtag:hover{transform:translateY(-1px);border-color:var(--line-hover)}
+.qtag .ic{width:19px;height:19px;border-radius:50%;border:1.5px solid currentColor;display:inline-grid;place-items:center;font-size:11px;font-weight:700;line-height:1;flex:none}
+.qtag-edit{display:inline-flex;align-items:center;gap:6px;padding:5px 8px 5px 11px;border-radius:20px;border:1px solid currentColor;background:var(--surface)}
+.qtag-edit .ic{width:19px;height:19px;border-radius:50%;border:1.5px solid currentColor;display:inline-grid;place-items:center;font-size:11px;font-weight:700;line-height:1;flex:none}
+.qtag-edit input{width:9ch;border:none;background:none;outline:none;font-family:var(--font-ui);font-size:12.5px;font-weight:600;color:var(--text);padding:1px 2px}
+.qtag-act{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:12.5px;font-weight:600;border:1px solid var(--accent);background:var(--accent);color:var(--ink);transition:.13s}
+.qtag-act:hover{opacity:.88}
+.qtag-act.ghost{background:transparent;border-color:var(--paper-line);color:var(--text-soft)}
+.qtag-act.ghost:hover{border-color:var(--line-hover);background:var(--paper-2)}
+.note-list{margin-top:20px;display:flex;flex-direction:column;gap:2px}
+.note-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;transition:.12s;border:1px solid transparent}
+.note-row:hover{background:var(--surface);border-color:var(--paper-line)}
+.note-cue{flex:none;width:48px;font-family:var(--font-mono);font-size:12px;font-weight:600;text-align:center;color:var(--text);background:var(--paper-2);border:1px solid var(--paper-line);border-radius:7px;padding:6px 4px;transition:.12s;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.note-cue:hover{border-color:var(--line-hover);background:var(--surface)}
+.note-cue .cue-dash{color:var(--text-faint)}
+.note-tc-cell{flex:none}
+.note-tc-wrap{display:inline-flex;align-items:center;gap:3px}
+.note-tc-in{width:108px;font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--accent);background:var(--accent-wash);border:1px solid var(--accent-line);padding:5px 7px;border-radius:7px;outline:none;text-align:center}
+.note-tc-in:focus{border-color:var(--accent);background:var(--surface)}
+.note-tc-in.jumpable{cursor:pointer}
+.note-tc-in.jumpable:hover{border-color:var(--line-hover);color:#fff}
+.note-tc-in.armed{cursor:text;border-color:var(--accent);background:var(--surface);color:#fff}
+.note-jump{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--text-soft);transition:.12s}
+.note-jump:hover{color:var(--accent);background:var(--accent-wash)}
+.note-tc.clock{font-family:var(--font-mono);font-size:12px;color:var(--text-soft);background:var(--paper-2);border:1px solid var(--paper-line);padding:5px 8px;border-radius:7px;min-width:96px;display:inline-block;text-align:center}
+.note-chip-cell{flex:none;position:relative}
+.note-chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:4px 10px 4px 5px;border-radius:20px;border:1px solid;white-space:nowrap;transition:.12s;min-width:96px;color:var(--text)}
+.note-chip:hover{border-color:var(--line-hover)}
+.note-chip .qc-lbl{color:var(--text)}
+.note-chip .qc-ic{width:17px;height:17px;border-radius:50%;border:1.5px solid;display:inline-grid;place-items:center;font-size:10px;font-weight:700;flex:none}
+.note-chip .qc-none{color:var(--text-faint);padding:0 4px}
+.tag-menu{position:absolute;top:calc(100% + 5px);left:0;z-index:30;background:var(--surface);border:1px solid var(--paper-line);border-radius:11px;padding:5px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:1px;min-width:150px}
+.tm-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:7px;font-size:12.5px;font-weight:600;text-align:left;transition:.1s}
+.tm-item:hover{background:var(--paper-2)}
+.tm-dot{width:11px;height:11px;border-radius:50%;flex:none}
+.tm-clear{color:var(--text-faint);font-weight:500;border-top:1px solid var(--paper-line);border-radius:0;margin-top:2px;padding-top:9px}
+.note-text-cell{flex:1;min-width:60px;display:flex;align-items:center;gap:4px}
+.note-text{flex:1;border:none;background:none;font-family:var(--font-read);font-size:15px;line-height:1.5;color:var(--text);outline:none;padding:3px 2px;min-width:40px}
+.note-text:focus{border-bottom:1px solid var(--accent-line)}
+.note-expand{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--text-faint);transition:.12s}
+.note-expand:hover{color:var(--text);background:var(--paper-2)}
+.note-img{flex:none;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--text-faint);transition:.12s}
+.note-img:hover{color:var(--accent);background:var(--accent-wash)}
+.note-img.has{color:var(--accent);background:var(--accent-wash);border:1px solid var(--accent-line)}
+.note-del{flex:none;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--text-faint);opacity:0;transition:.12s}
+.note-row:hover .note-del{opacity:1}
+.note-del:hover{color:var(--accent-deep);background:var(--accent-wash)}
+.img-viewer{position:fixed;inset:0;z-index:200;background:rgba(8,9,12,.92);display:flex;flex-direction:column;animation:ivIn .16s ease}
+@keyframes ivIn{from{opacity:0}to{opacity:1}}
+.iv-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;color:var(--text)}
+.iv-cap{font-size:13px;color:var(--text-soft);font-family:var(--font-mono)}
+.iv-btn{padding:7px 13px;border-radius:8px;font-size:12.5px;font-weight:600;border:1px solid var(--paper-line);background:var(--surface);color:var(--text);margin-left:8px}
+.iv-btn:hover{border-color:var(--line-hover)}
+.iv-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 24px 30px;cursor:zoom-out}
+.iv-stage img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:var(--shadow-lg)}
+
+/* ---------- breakers (config buttons + rows) ---------- */
+.brk-btns{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:13px;border-top:1px dashed var(--paper-line)}
+.brk-btns-lbl{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--text-faint);font-weight:600;margin-right:4px}
+.brk-btn{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--text);background:var(--paper-2);border:1px solid var(--paper-line);border-radius:8px;padding:7px 12px;transition:.12s}
+.brk-btn:hover{border-color:var(--line-hover);background:var(--surface)}
+.brk-swatch{width:18px;height:0;border-radius:2px;flex:none;background:var(--text)}
+.brk-swatch.a{border-top:2px solid var(--text)}
+.brk-swatch.s{border-top:1px solid var(--text-soft)}
+.brk-swatch.b{border-top:1.5px dotted var(--text-faint)}
+.brk-row{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;transition:.12s;border:1px solid transparent}
+.brk-row:hover{background:var(--surface);border-color:var(--paper-line)}
+.brk-tc{flex:none}
+.brk-bar{flex:1;display:flex;align-items:center;gap:14px;min-width:0}
+.brk-line{flex:1;height:0}
+.brk-label{flex:none;text-align:center;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:none;border:none;outline:none;color:var(--text);font-family:var(--font-ui);min-width:80px;max-width:46%}
+.brk-label:focus{outline:1px solid var(--paper-line);border-radius:6px}
+.brk-act .brk-line{border-top:2px solid var(--text)}
+.brk-act .brk-label{font-size:14px;color:#fff}
+.brk-scene .brk-line{border-top:1px solid var(--text-soft)}
+.brk-scene .brk-label{font-size:13px;color:var(--text)}
+.brk-block .brk-line{border-top:1.5px dotted var(--text-faint)}
+.brk-block .brk-label{font-size:12px;color:var(--text-soft);font-weight:600}
+
+/* ---------- cue modal ---------- */
+.cue-modal{max-width:540px;width:calc(100vw - 40px)}
+.cue-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:8px}
+.cue-f{display:flex;flex-direction:column;gap:4px}
+.cue-f.full{margin-top:11px}
+.cue-f span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);font-weight:600}
+.cue-f input,.cue-f textarea{font:inherit;font-size:13.5px;color:var(--text);background:var(--paper-2);border:1px solid var(--paper-line);border-radius:8px;padding:8px 10px;outline:none;resize:vertical;font-family:var(--font-ui)}
+.cue-f input:focus,.cue-f textarea:focus{border-color:var(--accent-line);background:var(--surface)}
+
+/* ---------- long-text popover ---------- */
+.textpop-scrim{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(8,9,12,.55)}
+.textpop{max-width:560px;max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--paper-line);border-radius:14px;padding:22px 24px;font-family:var(--font-read);font-size:17px;line-height:1.6;color:var(--text);box-shadow:var(--shadow-lg);white-space:pre-wrap}
+
+/* ---------- library overlay ---------- */
+.lib-scrim{position:fixed;inset:0;z-index:180;background:rgba(8,9,12,.6);display:flex;align-items:flex-start;justify-content:center;padding:48px 24px}
+.lib-panel{width:100%;max-width:760px;max-height:calc(100vh - 96px);background:var(--paper);border:1px solid var(--paper-line);border-radius:16px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;animation:ivIn .16s ease}
+.lib-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--paper-line)}
+.lib-bar h3{font-size:16px;font-weight:700}
+.lib-bar>div{display:flex;align-items:center;gap:8px}
+.lib-scroll{overflow-y:auto;padding:18px 20px 24px}
+.lib-panel .coll-bar{padding:14px 20px 0}
+.lib-panel .sess-grid{margin-top:4px}
+
+/* ---------- breaker mobile ---------- */
+@media(max-width:640px){ .brk-label{min-width:60px} }
+.notes-export{margin-top:26px;border-top:1px solid var(--paper-line);padding-top:20px;display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.notes-export .ex-fps{display:flex;flex-direction:column;gap:7px}
+.notes-export .ex-fps label{font-size:12px;font-weight:600;color:var(--text-soft)}
+
+/* ---------- library ---------- */
+.lib{max-width:920px;margin:0 auto;padding:30px 28px 90px}
+.lib-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.coll-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.coll-pill{padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;border:1px solid var(--paper-line);background:var(--surface);color:var(--text-soft);display:flex;align-items:center;gap:8px;transition:.14s}
+.coll-pill:hover{border-color:var(--line-hover)}
+.coll-pill.active{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.coll-pill .n{font-family:var(--font-mono);font-size:11px;opacity:.7}
+.sess-grid{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:14px}
+.sess-card{text-align:left;border:1px solid var(--paper-line);background:var(--surface);border-radius:13px;padding:16px;transition:.15s;position:relative;display:flex;flex-direction:column;min-height:138px}
+.sess-card:hover{border-color:var(--line-hover);transform:translateY(-2px);box-shadow:var(--shadow)}
+.sess-card .src{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent-deep)}
+.sess-card h3{font-family:var(--font-read);font-size:17px;font-weight:600;line-height:1.25;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sess-card .meta{margin-top:auto;padding-top:12px;font-family:var(--font-mono);font-size:11px;color:var(--text-faint);display:flex;justify-content:space-between;gap:8px}
+.sess-del{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:7px;display:none;place-items:center;color:var(--text-soft);background:var(--paper-2)}
+.sess-card:hover .sess-del{display:grid}
+.sess-del:hover{color:var(--accent-deep);background:var(--accent-wash)}
+.lib-empty{text-align:center;padding:70px 20px;color:var(--text-soft)}
+.lib-empty .big{font-family:var(--font-read);font-size:22px;color:var(--text);margin-bottom:8px}
+
+/* ---------- youtube ---------- */
+.yt{max-width:780px;margin:0 auto;padding:30px 28px 90px}
+.yt-input-row{display:flex;gap:10px;margin-top:22px}
+.field{flex:1;display:flex;align-items:center;gap:10px;border:1px solid var(--paper-line);border-radius:10px;background:var(--surface);padding:0 14px}
+.field svg{flex:none;color:var(--text-faint)}
+.field input{flex:1;border:none;background:none;padding:13px 0;font-size:14.5px;outline:none}
+.yt-card{display:flex;gap:16px;margin-top:20px;border:1px solid var(--paper-line);border-radius:13px;background:var(--surface);padding:14px;align-items:center}
+.yt-thumb{width:140px;height:78px;border-radius:9px;object-fit:cover;flex:none;background:var(--paper-2)}
+.yt-card .yt-meta h3{font-family:var(--font-read);font-size:18px;font-weight:600;line-height:1.25}
+.yt-card .yt-meta p{font-size:13px;color:var(--text-soft);margin-top:5px}
+.yt-helper{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;padding:13px 15px;border:1px solid var(--paper-line);border-radius:11px;background:var(--paper-2)}
+.yt-helper>span{flex:1;min-width:200px;font-size:13px;color:var(--text-soft);line-height:1.45}
+.btn.ext{flex:none;gap:7px;background:var(--surface);border-color:var(--paper-line);color:var(--text);text-decoration:none}
+.btn.ext:hover{border-color:var(--accent);color:var(--accent)}
+.btn.ext svg{flex:none}
+.ta{width:100%;border:1px solid var(--paper-line);border-radius:11px;background:var(--surface);padding:14px 16px;font-family:var(--font-read);font-size:15px;line-height:1.55;resize:vertical;min-height:150px;outline:none;margin-top:8px}
+.ta:focus{border-color:var(--line-hover)}
+.ta.mono{font-family:var(--font-mono);font-size:13px;line-height:1.6}
+.label-sm{font-size:12px;font-weight:600;color:var(--text-soft);margin-top:22px;display:block}
+
+/* ---------- modal ---------- */
+.scrim{position:fixed;inset:0;background:rgba(21,23,28,.42);display:grid;place-items:center;z-index:220;padding:20px;backdrop-filter:blur(2px)}
+.modal{background:var(--paper);border-radius:16px;box-shadow:var(--shadow-lg);width:100%;max-width:440px;padding:24px;animation:pop .18s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h3{font-family:var(--font-read);font-size:21px;font-weight:600}
+.modal p{color:var(--text-soft);font-size:13.5px;line-height:1.5;margin-top:6px}
+.modal .row{display:flex;gap:9px;margin-top:20px;justify-content:flex-end}
+.modal-in{width:100%;border:1px solid var(--paper-line);border-radius:10px;padding:12px 14px;font-size:14.5px;margin-top:16px;outline:none}
+.modal-in:focus{border-color:var(--accent)}
+.coll-choose{display:flex;flex-direction:column;gap:7px;margin-top:16px;max-height:200px;overflow:auto}
+.coll-choose button{text-align:left;padding:11px 13px;border:1px solid var(--paper-line);border-radius:9px;background:var(--surface);font-size:14px;font-weight:500;display:flex;align-items:center;gap:9px}
+.coll-choose button:hover{border-color:var(--accent);background:var(--accent-wash)}
+
+/* ---------- toast ---------- */
+.toast-wrap{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:320;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--ink);color:#fff;padding:11px 18px;border-radius:11px;font-size:13.5px;font-weight:500;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:9px;animation:rise .25s ease;pointer-events:auto}
+.toast svg{color:var(--accent)}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+.hidden{display:none!important}
+
+/* ---------- mobile ---------- */
+@media(max-width:860px){
+  .topbar{padding:11px 14px;gap:10px}
+  .tb-left .brand-text{display:none}
+  .empty,.transcript,.panel,.lib,.yt,.notes-wrap{padding-left:16px;padding-right:16px}
+  .choices,.choices-sec{grid-template-columns:1fr}
+  .transport{padding:11px 14px;gap:11px}
+  .cue-grid{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <main class="main">
+    <div id="viewRoot"></div>
+  </main>
+</div>
+
+<div id="libRoot"></div>
+
+<div id="mediaHolder" class="hidden"><video id="audio" playsinline></video></div>
+<div class="toast-wrap" id="toastWrap"></div>
+<input type="file" id="noteImgInput" accept="image/*" class="hidden" />
+<input type="file" id="fileInput" accept="audio/*,video/*" class="hidden" />
+<input type="file" id="importInput" accept=".csv,.json,text/csv,application/json" class="hidden" />
+<div id="imgViewerRoot"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* ---------- PWA: service worker registration (offline) ---------- */
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+
+"use strict";
+/* ============================================================
+   Density Log — a self-contained cue & timecode logger
+   ============================================================ */
+
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid = ()=>Math.random().toString(36).slice(2,10);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+const SPEAKER_COLORS = ["#FF6B6B","#2D6CDF","#1F9E6B","#8A4FD8","#C9810A","#D14A8E","#0E9BA8","#6B7280"];
+
+const audio = $("#audio");
+
+/* ---------- state ---------- */
+const S = {
+  view:"studio",
+  tab:"notes",
+  railCollapsed:false,
+  session:null,
+  playing:false,
+  rate:1,
+  db:{collections:[{id:"inbox",name:"Inbox"}],sessions:[],tagLabels:{}},
+  libColl:"all",
+  sub:{format:"srt",speakers:true,maxLine:42},
+  notes:{mode:"tc", fps:25, editTags:false, manualTc:"", tagMenuFor:null},
+  undo:[],
+  libOpen:false,
+  enterTap:0,
+  yt:{url:"",info:null,transcript:"",summary:null,loading:false,error:null},
+};
+
+/* ---------- storage (graceful) ---------- */
+const Store = {
+  ok: typeof window!=="undefined" && window.storage && typeof window.storage.get==="function",
+  async load(){
+    if(!this.ok) return;
+    try{ const r = await window.storage.get("verbatim:db"); if(r && r.value){ const d=JSON.parse(r.value); if(d&&d.sessions){ S.db=d; if(!S.db.collections||!S.db.collections.length) S.db.collections=[{id:"inbox",name:"Inbox"}]; if(!S.db.tagLabels) S.db.tagLabels={}; } } }
+    catch(e){ /* no key yet */ }
+  },
+  async save(){
+    if(!this.ok) return;
+    try{ await window.storage.set("verbatim:db", JSON.stringify(S.db)); }
+    catch(e){ toast("Couldn't save locally (storage full or unavailable)"); }
+  }
+};
+
+/* ---------- time formatting ---------- */
+function fmt(sec){
+  sec=Math.max(0,sec||0);
+  const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=Math.floor(sec%60);
+  return h>0 ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`
+             : `${m}:${String(s).padStart(2,"0")}`;
+}
+function fmtStamp(sec,sep){ // HH:MM:SS,mmm or .mmm
+  sec=Math.max(0,sec||0);
+  const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=Math.floor(sec%60), ms=Math.round((sec-Math.floor(sec))*1000);
+  return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}${sep}${String(ms).padStart(3,"0")}`;
+}
+function parseStamp(str){
+  const p=String(str).trim().split(":").map(Number);
+  if(p.some(isNaN)) return null;
+  if(p.length===3) return p[0]*3600+p[1]*60+p[2];
+  if(p.length===2) return p[0]*60+p[1];
+  if(p.length===1) return p[0];
+  return null;
+}
+
+/* ---------- session helpers ---------- */
+function newSession(sourceType){
+  return {id:uid(),title:"Untitled log",createdAt:Date.now(),updatedAt:Date.now(),
+    sourceType,audioName:null,duration:0,segments:[],speakers:[],notes:[],isVideo:false,collectionId:null,youtubeUrl:null,saved:false};
+}
+function getSpeaker(sess,id){ return sess.speakers.find(s=>s.id===id); }
+function ensureSpeaker(sess,name){
+  let sp=sess.speakers.find(s=>s.name.toLowerCase()===name.toLowerCase());
+  if(sp) return sp;
+  sp={id:uid(),name,color:SPEAKER_COLORS[sess.speakers.length%SPEAKER_COLORS.length]};
+  sess.speakers.push(sp);
+  return sp;
+}
+function speakerStats(sess){
+  const m={};
+  sess.segments.forEach(g=>{ m[g.speaker]=(m[g.speaker]||0)+1; });
+  return m;
+}
+function segEnd(sess,i){
+  const g=sess.segments[i], next=sess.segments[i+1];
+  if(g.end!=null) return g.end;
+  if(next) return Math.max(g.start+0.4, next.start-0.05);
+  const words=(g.text||"").trim().split(/\s+/).filter(Boolean).length;
+  return g.start + Math.max(1.2, words/2.6);
+}
+function touch(){ if(S.session){ S.session.updatedAt=Date.now(); if(S.session.saved){ upsertSession(S.session); Store.save(); } } }
+
+/* ============================================================
+   RENDER ROOT
+   ============================================================ */
+function render(){
+  const holder=$("#mediaHolder"); if(holder && audio.parentElement!==holder) holder.appendChild(audio); // park media safely before innerHTML swap
+  const root=$("#viewRoot");
+  root.innerHTML=renderStudio();
+  bind();
+  mountVideo();
+  if(S.session){ drawWave(); drawRuler(); syncPlayhead(); requestAnimationFrame(markOverflow); }
+}
+function mountVideo(){
+  const stage=$("#videoStage"), holder=$("#mediaHolder");
+  const show = S.session && S.session.isVideo && !!audio.src && stage && !isPopped();
+  if(show){ if(audio.parentElement!==stage) stage.appendChild(audio); audio.style.display="block"; }
+  else { if(holder && audio.parentElement!==holder) holder.appendChild(audio); audio.style.display="none"; }
+}
+
+/* ---------- top bar ---------- */
+function topbar(){
+  const sess=S.session;
+  return `<div class="topbar">
+    <div class="tb-left">
+      <span class="glyph"><svg width="22" height="22" viewBox="0 0 26 26" fill="none">
+        <rect x="1" y="10" width="2.6" height="6" rx="1.3" fill="var(--text-faint)"/>
+        <rect x="5.5" y="6" width="2.6" height="14" rx="1.3" fill="var(--text)"/>
+        <rect x="10" y="2" width="2.6" height="22" rx="1.3" fill="#fff"/>
+        <rect x="14.5" y="7" width="2.6" height="12" rx="1.3" fill="var(--text)"/>
+        <rect x="19" y="10.5" width="2.6" height="5" rx="1.3" fill="var(--text-faint)"/>
+      </svg></span>
+      <span class="brand-text">
+        <span class="name">Density Marker</span>
+        <span class="sub">Timeline annotations</span>
+      </span>
+    </div>
+    <div class="tb-center">
+      <input class="title-edit" id="titleEdit" value="${esc(sess?sess.title:"")}" spellcheck="false" />
+      ${sess&&sess.saved?`<span class="saved-dot" title="Saved · ${esc(collName(sess.collectionId))}"></span>`:""}
+    </div>
+    <div class="tb-right">
+      <button class="icon-btn" id="newSession" title="New log">
+        <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 3.5v11M3.5 9h11" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn" id="saveLib" title="${sess&&sess.saved?("Update · "+esc(collName(sess.collectionId))):"Save to library"}">
+        <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 2.5h8L15 6v9.5H3.5z" stroke-linejoin="round"/><path d="M6 2.5v4h5M6 15v-4.5h6V15" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn" id="openLib" title="Library">
+        <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3.5h3v11H3zM7.5 3.5h3v11h-3zM12 4.2l2.8.7 2.2 10.4-2.8-.6z" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   STUDIO
+   ============================================================ */
+function renderStudio(){
+  if(!S.session) S.session=newSession("notes");
+  const sess=S.session;
+  const videoStage = (sess.isVideo && !!audio.src && !isPopped()) ? `<div class="video-stage" id="videoStage"></div>` : "";
+  return topbar() + videoStage + renderTransport() + `
+    <div class="scroll" id="studioScroll">
+      ${renderNotes()}
+    </div>`;
+}
+
+function studioEmpty(){
+  return topbar(`Studio`,``) + `<div class="scroll"><div class="empty">
+    <button class="hero-choice" id="cLog">
+      <div class="hero-ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="13" cy="14" r="8"/><path d="M13 14V9.5M13 4h0M10.5 4h5" stroke-linecap="round"/></svg></div>
+      <div class="hero-txt">
+        <h3>Start a log</h3>
+        <span>Live MIDI timecode, stopwatch, or time of day</span>
+      </div>
+      <svg class="hero-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 4l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="choices-sec one">
+      <button class="choice" id="cUpload">
+        <div class="ico"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M3.5 13v2.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V13" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="ch-txt"><h3>Load media</h3><p>Video or audio — note against the timeline.</p></div>
+      </button>
+    </div>
+    <div class="dropzone" id="dropzone">Drag a video or audio file here</div>
+  </div></div>
+  <input type="file" id="fileInput" accept="audio/*,video/*" class="hidden" />`;
+}
+
+/* ---------- transport ---------- */
+function renderTransport(){
+  const sess=S.session;
+  const hasAudio=!!audio.src;
+  return `<div class="transport">
+    <button class="tp-btn" id="playBtn" ${hasAudio?"":"disabled style='opacity:.4'"} title="Play / pause">
+      ${S.playing
+        ? `<svg width="16" height="16" viewBox="0 0 16 16" fill="#fff"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>`
+        : `<svg width="16" height="16" viewBox="0 0 16 16" fill="#fff"><path d="M4 2.8v10.4l9-5.2-9-5.2z"/></svg>`}
+    </button>
+    <div class="media-col">
+      <canvas id="rulerCanvas" class="ruler"></canvas>
+      <div class="wave-wrap" id="waveWrap">
+        <canvas id="waveCanvas"></canvas>
+        ${hasAudio?"":`<div class="wave-empty">${sess.sourceType==="upload"?"media unavailable — reload the file to enable playback":"no media — use Clock or Timecode mode"}</div>`}
+      </div>
+    </div>
+    <div class="tc"><input id="tcCur" class="tc-cur-in" value="${mediaTc(0)}" spellcheck="false" ${hasAudio?"":"disabled"} title="Type a timecode and press Enter to jump" /><span class="sep">/</span><span id="tcDur">${mediaTc(sess.duration)}</span></div>
+    ${(sess.isVideo && hasAudio) ? `<button class="rate-btn ${isPopped()?"on":""}" id="popVideo" title="${isPopped()?"Bring video back into the timeline":"Pop out video to a separate window"}"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3.5" width="9" height="7" rx="1.5"/><path d="M9.5 6.5H14v6.5H6.5V11" stroke-linejoin="round"/></svg></button>` : ""}
+    <button class="rate-btn" id="rateBtn" ${hasAudio?"":"disabled"}>${S.rate}×</button>
+  </div>`;
+}
+
+/* ---------- transcript ---------- */
+function renderSummary(){
+  const sess=S.session;
+  if(sess.summaryLoading){
+    return `<div class="panel"><h2>AI Summary</h2><div class="sum-empty"><span class="spinner"></span><p style="margin-top:14px;color:var(--text-soft)">Reading the transcript and pulling out what matters…</p></div></div>`;
+  }
+  if(sess.summaryError){
+    return `<div class="panel"><h2>AI Summary</h2>
+      <div class="note err" style="margin-top:18px"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.5v4M8 11h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>${esc(sess.summaryError)}</span></div>
+      <button class="btn primary" id="genSummary" style="margin-top:16px">Try again</button></div>`;
+  }
+  if(!sess.summary){
+    return `<div class="panel">
+      <h2>AI summary</h2>
+      <button class="btn primary" id="genSummary" style="margin-top:18px" ${sess.segments.length?"":"disabled"}>
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7.5 1.5l1.4 3.1 3.1 1.4-3.1 1.4-1.4 3.1-1.4-3.1L2.5 6l3.1-1.4 1.4-3.1z" stroke-linejoin="round"/></svg>
+        Summarize transcript
+      </button>
+      ${sess.segments.length?"":`<p class="lede" style="margin-top:14px;font-size:13px">Paste a transcript first.</p>`}
+    </div>`;
+  }
+  const sm=sess.summary;
+  const sec=(eyebrow,inner)=>inner?`<div class="sum-sec"><div class="eyebrow">${eyebrow}</div>${inner}</div>`:"";
+  return `<div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+      <h2 style="margin:0">Summary</h2>
+      <button class="btn sm" id="genSummary">Regenerate</button>
+    </div>
+    <div class="sum-card">
+      ${sec("Overview", sm.overview?`<div class="sum-overview">${esc(sm.overview)}</div>`:"")}
+      ${sec("Key points", (sm.keyPoints&&sm.keyPoints.length)?sm.keyPoints.map(p=>`<div class="sum-li"><span class="dot"></span><span>${esc(p)}</span></div>`).join(""):"")}
+      ${sec("Themes",(sm.themes&&sm.themes.length)?`<div class="theme-tags">${sm.themes.map(t=>`<span class="theme-tag">${esc(t)}</span>`).join("")}</div>`:"")}
+      ${sec("Action items",(sm.actionItems&&sm.actionItems.length)?sm.actionItems.map(p=>`<div class="sum-li"><span class="dot" style="background:var(--ok)"></span><span>${esc(p)}</span></div>`).join(""):"")}
+      ${sec("Timestamped highlights",(sm.highlights&&sm.highlights.length)?sm.highlights.map(h=>`<div class="hl-row"><button class="hl-time" data-seekstamp="${esc(h.time)}">${esc(h.time)}</button><span class="hl-note">${esc(h.note)}</span></div>`).join(""):"")}
+    </div>
+  </div>`;
+}
+
+/* ---------- subtitles ---------- */
+/* ============================================================
+   TIMECODE NOTES
+   ============================================================ */
+const NOTE_TAGS=[
+  {id:"note0",      label:"Notes",    icon:"0", color:"#FFFFFF", edl:"White"},
+  {id:"choreo",     label:"Choreo",   icon:"1", color:"#C68F66", edl:"Sand"},
+  {id:"audio",      label:"Audio",    icon:"2", color:"#5FA6AE", edl:"Cyan"},
+  {id:"video",      label:"Video",    icon:"3", color:"#8F86C2", edl:"Purple"},
+  {id:"notes",      label:"Space",    icon:"4", color:"#6E93C0", edl:"Blue"},
+  {id:"lighting",   label:"Lighting", icon:"5", color:"#C57A72", edl:"Red"},
+  {id:"pyro",       label:"Pyro",     icon:"6", color:"#6FA37D", edl:"Green"},
+  {id:"automation", label:"Props",    icon:"7", color:"#B47EBE", edl:"Fuchsia"},
+];
+function tagLabel(id){
+  const o = S.db.tagLabels && S.db.tagLabels[id];
+  if(o && o.trim()) return o;
+  const d = NOTE_TAGS.find(t=>t.id===id);
+  return d ? d.label : id;
+}
+function noteTag(id){
+  const base = NOTE_TAGS.find(t=>t.id===id) || {id, label:id, icon:"\u2022", color:"#5B626E", edl:"White"};
+  return {...base, label: tagLabel(id)};
+}
+let noteReadoutTimer=null;
+
+/* ---- production timecode (SMPTE) helpers ---- */
+const MTC_RATES=[24,25,30,30]; // MTC rate bits 0..3 (30df treated as 30 for arithmetic)
+function tcToFrames(tc,fps){
+  fps=Math.round(fps)||25;
+  const p=String(tc||"").split(":").map(n=>parseInt(n,10)||0); while(p.length<4) p.unshift(0);
+  const [h,m,s,f]=p; return ((h*3600+m*60+s)*fps)+Math.min(f,fps-1);
+}
+function framesToTc(fr,fps){
+  fps=Math.round(fps)||25; fr=Math.max(0,Math.round(fr));
+  const f=fr%fps; let s=Math.floor(fr/fps); const h=Math.floor(s/3600); s-=h*3600; const m=Math.floor(s/60); s-=m*60;
+  const p=n=>String(n).padStart(2,"0"); return `${p(h)}:${p(m)}:${p(s)}:${p(f)}`;
+}
+function tcToSeconds(tc,fps){ return tcToFrames(tc,fps)/(Math.round(fps)||25); }
+function normTc(tc,fps){ return framesToTc(tcToFrames(tc,fps),fps); }
+function mediaTc(sec){ const fps=S.notes.fps||25; return framesToTc(Math.round((sec||0)*fps), fps); }
+
+/* ---- MIDI Time Code receiver (Web MIDI; works with LoopMIDI etc.) ---- */
+let midiAccess=null;
+const midi={ supported: typeof navigator!=="undefined" && !!navigator.requestMIDIAccess, connected:false, inputId:null, inputs:[] };
+const mtc={ h:0,m:0,s:0,f:0, fps:25, valid:false, last:0, qf:[0,0,0,0,0,0,0,0] };
+function mtcString(){ const p=n=>String(n).padStart(2,"0"); return `${p(mtc.h)}:${p(mtc.m)}:${p(mtc.s)}:${p(mtc.f)}`; }
+function mtcLive(){ return midi.connected && mtc.valid && (Date.now()-mtc.last)<2000; }
+async function connectMidi(){
+  if(!midi.supported){ toast("Web MIDI needs Chrome or Edge. You can still type timecodes manually."); return; }
+  try{ midiAccess=await navigator.requestMIDIAccess({sysex:true}); }
+  catch(e){ try{ midiAccess=await navigator.requestMIDIAccess(); }
+    catch(e2){ toast("MIDI access was blocked (the embed may not permit it). Manual TC still works."); return; } }
+  midi.connected=true;
+  refreshMidiInputs();
+  midiAccess.onstatechange=()=>{ refreshMidiInputs(); if(S.view==="studio"&&S.tab==="notes") render(); };
+  if(!midi.inputId && midi.inputs.length){ const loop=midi.inputs.find(i=>/loop|virtual|iac/i.test(i.name)); selectMidiInput((loop||midi.inputs[0]).id); }
+  render();
+  toast(midi.inputs.length?"MIDI connected — pick your timecode port.":"MIDI connected — no input ports found yet.");
+}
+function refreshMidiInputs(){ midi.inputs = midiAccess ? [...midiAccess.inputs.values()].map(i=>({id:i.id,name:i.name||"MIDI input"})) : []; }
+function selectMidiInput(id){
+  if(!midiAccess) return;
+  midiAccess.inputs.forEach(inp=>{ inp.onmidimessage=null; });
+  midi.inputId=id; mtc.valid=false;
+  const inp=[...midiAccess.inputs.values()].find(i=>i.id===id);
+  if(inp) inp.onmidimessage=onMidiMessage;
+}
+function onMidiMessage(ev){
+  const d=ev.data; if(!d||!d.length) return; const status=d[0];
+  if(status===0xF1){ // MTC quarter-frame
+    const val=d[1]||0, type=(val>>4)&0x7, nib=val&0x0F; mtc.qf[type]=nib; mtc.last=Date.now();
+    if(type===7){
+      mtc.f=mtc.qf[0]|(mtc.qf[1]<<4);
+      mtc.s=mtc.qf[2]|(mtc.qf[3]<<4);
+      mtc.m=mtc.qf[4]|(mtc.qf[5]<<4);
+      mtc.h=mtc.qf[6]|((mtc.qf[7]&0x1)<<4);
+      mtc.fps=MTC_RATES[(mtc.qf[7]>>1)&0x3]; mtc.valid=true;
+    }
+  } else if(status===0xF0 && d.length>=10 && d[1]===0x7F && d[3]===0x01 && d[4]===0x01){ // MTC full-frame SysEx
+    const hh=d[5]; mtc.h=hh&0x1F; mtc.m=d[6]; mtc.s=d[7]; mtc.f=d[8]; mtc.fps=MTC_RATES[(hh>>5)&0x3]; mtc.valid=true; mtc.last=Date.now();
+  }
+}
+
+/* ---- internal timecode stopwatch (free-running TC source) ---- */
+const sw={ running:false, base:0, startedAt:0 }; // base = accumulated ms; startedAt = epoch when running
+function swElapsedSec(){ return sw.base/1000 + (sw.running ? (Date.now()-sw.startedAt)/1000 : 0); }
+function swActive(){ return sw.running || sw.base>0; }
+function swTc(){
+  const fps=S.notes.fps||25;
+  const off=tcToFrames((S.notes.manualTc||"").trim()||"00:00:00:00", fps);
+  return framesToTc(off + Math.round(swElapsedSec()*fps), fps);
+}
+function swToggle(){
+  if(sw.running){ sw.base += Date.now()-sw.startedAt; sw.running=false; }
+  else { sw.startedAt=Date.now(); sw.running=true; }
+  render();
+}
+function swReset(){ sw.running=false; sw.base=0; sw.startedAt=0; render(); }
+
+function mediaAvailable(){ return !!audio.src; }
+function captureInfo(){
+  if(S.notes.mode==="tc"){
+    if(mtcLive()) return {mode:"tc", tc:normTc(mtcString(),mtc.fps), tcFps:mtc.fps, t:null, clock:null};
+    if(swActive()) return {mode:"tc", tc:swTc(), tcFps:S.notes.fps, t:null, clock:null};
+    const man=(S.notes.manualTc||"").trim();
+    if(man) return {mode:"tc", tc:normTc(man,S.notes.fps), tcFps:S.notes.fps, t:null, clock:null};
+    return {mode:"tc", tc:null, tcFps:S.notes.fps, t:null, clock:null};
+  }
+  if(S.notes.mode==="clock" || !mediaAvailable()) return {mode:"clock", t:null, clock:Date.now()};
+  return {mode:"media", t:audio.currentTime||0, clock:null};
+}
+function clockHMS(ms){ const d=new Date(ms); const p=n=>String(n).padStart(2,"0"); return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; }
+function updateNoteReadout(){
+  const el=$("#capReadout"); if(!el){ if(noteReadoutTimer){clearInterval(noteReadoutTimer);noteReadoutTimer=null;} return; }
+  const sd=$("#swDisplay"); if(sd) sd.textContent=swTc();
+  const ci=captureInfo();
+  if(ci.mode==="tc"){
+    el.innerHTML = ci.tc
+      ? `<span class="live-dot"></span><b>${ci.tc}</b>`
+      : `<b style="color:var(--text-faint)">no signal</b>`;
+  } else if(ci.mode==="clock"){
+    el.innerHTML = `<span class="live-dot"></span><b>${clockHMS(ci.clock)}</b>`;
+  } else {
+    el.innerHTML = `<span class="live-dot"></span><b>${mediaTc(ci.t)}</b>`;
+  }
+}
+
+function noteKey(n){
+  if(n.mode==="media") return [0, n.t||0];
+  if(n.mode==="tc")    return [1, tcToSeconds(n.tc||"0:0:0:0", n.tcFps||25)];
+  return [2, n.clock||0];
+}
+function sortedNotes(){
+  const ns=(S.session&&S.session.notes?S.session.notes:[]).slice();
+  return ns.sort((a,b)=>{ const ka=noteKey(a),kb=noteKey(b); return ka[0]-kb[0] || ka[1]-kb[1]; });
+}
+function addNote(text, tagId){
+  if(!S.session) return;
+  text=(text||"").trim();
+  if(!tagId && !text){ const i=$("#noteInput"); if(i)i.focus(); toast("Type a note first, or tap a quick-tag."); return; }
+  const ci=captureInfo();
+  if(ci.mode==="tc" && !ci.tc){ toast("No timecode yet \u2014 connect a MIDI source or type a TC."); const t=$("#tcManual"); if(t)t.focus(); return; }
+  if(!Array.isArray(S.session.notes)) S.session.notes=[];
+  S.session.notes.push({id:uid(), mode:ci.mode, t:ci.t, clock:ci.clock, tc:ci.tc||null, tcFps:ci.tcFps||null, tag:tagId||null, text, cue:"", img:null, createdAt:Date.now()});
+  touch(); render();
+  const inp=$("#noteInput"); if(inp){ inp.value=""; inp.focus(); }
+  toast(ci.mode==="tc" ? `Marked @ ${ci.tc}` : ci.mode==="clock" ? `Logged @ ${clockHMS(ci.clock)}` : `Marked @ ${mediaTc(ci.t)}`);
+}
+function pushUndo(){ if(!S.session) return; try{ S.undo.push(JSON.stringify(S.session.notes)); if(S.undo.length>40) S.undo.shift(); }catch(e){} }
+function doUndo(){
+  if(!S.session||!S.undo.length){ toast("Nothing to undo"); return; }
+  try{ S.session.notes = JSON.parse(S.undo.pop()); touch(); render(); toast("Undo"); }catch(e){ toast("Nothing to undo"); }
+}
+const BREAKERS={ act:{label:"Act", w:7}, scene:{label:"Scene", w:4}, block:{label:"Block", w:2} };
+function addBreaker(type){
+  if(!S.session) return;
+  const ci=captureInfo();
+  if(ci.mode==="tc" && !ci.tc){ toast("No timecode yet \u2014 connect a MIDI source or type a TC."); return; }
+  if(!Array.isArray(S.session.notes)) S.session.notes=[];
+  pushUndo();
+  const def=(BREAKERS[type]||BREAKERS.block).label;
+  S.session.notes.push({id:uid(), kind:"breaker", breakerType:type, label:def, mode:ci.mode, t:ci.t, clock:ci.clock, tc:ci.tc||null, tcFps:ci.tcFps||null, createdAt:Date.now()});
+  touch(); render();
+  toast(def+" breaker added");
+}
+function editBreakerLabel(id,v){ const n=S.session.notes.find(x=>x.id===id); if(n){ n.label=(v||"").trim(); touch(); } }
+function editNote(id, text){ const n=S.session.notes.find(x=>x.id===id); if(n){ n.text=(text||"").trim(); touch(); } }
+function delNote(id){ pushUndo(); S.session.notes=S.session.notes.filter(x=>x.id!==id); touch(); render(); }
+function setNoteCue(id, v){ const n=S.session.notes.find(x=>x.id===id); if(n){ n.cue=(v||"").trim(); touch(); } }
+function setNoteTag(id, tagId){ const n=S.session.notes.find(x=>x.id===id); if(n){ n.tag=tagId||null; } S.notes.tagMenuFor=null; touch(); render(); }
+function toggleTagMenu(id){ S.notes.tagMenuFor = (S.notes.tagMenuFor===id)?null:id; render(); }
+function editNoteTc(id, mode, val){
+  const n=S.session.notes.find(x=>x.id===id); if(!n) return;
+  const fps=n.tcFps||S.notes.fps||25;
+  if(mode==="tc"){ n.tc=normTc(val,fps); n.tcFps=fps; }
+  else { n.t=Math.max(0, tcToSeconds(val,fps)); }
+  touch(); render();
+}
+function attachNoteImage(id){ S._imgTarget=id; const inp=$("#noteImgInput"); if(inp){ inp.value=""; inp.click(); } }
+function loadNoteImage(file){
+  const id=S._imgTarget; if(!file||!id) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const max=1500; let {width,height}=img; const sc=Math.min(1,max/Math.max(width,height));
+      const cw=Math.max(1,Math.round(width*sc)), ch=Math.max(1,Math.round(height*sc));
+      const cv=document.createElement("canvas"); cv.width=cw; cv.height=ch;
+      cv.getContext("2d").drawImage(img,0,0,cw,ch);
+      let data; try{ data=cv.toDataURL("image/jpeg",0.82); }catch(e){ data=reader.result; }
+      const n=S.session.notes.find(x=>x.id===id); if(n){ n.img=data; touch(); render(); toast("Image attached"); }
+    };
+    img.onerror=()=>toast("Couldn't read that image.");
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function openImgViewer(id){
+  const n=S.session.notes.find(x=>x.id===id); if(!n||!n.img) return;
+  const root=$("#imgViewerRoot"); if(!root) return;
+  const cap=[n.cue?("Cue "+n.cue):"", n.mode==="media"?mediaTc(n.t):n.mode==="tc"?n.tc:clockHMS(n.clock), n.text].filter(Boolean).join("  ·  ");
+  root.innerHTML=`<div class="img-viewer" id="imgViewer">
+    <div class="iv-bar"><span class="iv-cap">${esc(cap)}</span><div><button class="iv-btn" id="ivRemove">Remove</button><button class="iv-btn" id="ivClose">Close ✕</button></div></div>
+    <div class="iv-stage"><img src="${n.img}" alt="" /></div>
+  </div>`;
+  const close=()=>{ root.innerHTML=""; };
+  $("#imgViewer").onclick=(e)=>{ if(e.target.id==="imgViewer"||e.target.classList.contains("iv-stage")) close(); };
+  $("#ivClose").onclick=close;
+  $("#ivRemove").onclick=()=>{ n.img=null; touch(); close(); render(); };
+}
+function openTextPop(id){
+  const n=S.session.notes.find(x=>x.id===id); if(!n) return;
+  const root=$("#imgViewerRoot"); if(!root) return;
+  root.innerHTML=`<div class="textpop-scrim" id="textpopScrim"><div class="textpop">${esc(n.text||"(no text)")}</div></div>`;
+  $("#textpopScrim").onclick=()=>{ root.innerHTML=""; };
+}
+const CUE_FIELDS=[["cue","Cue Number"],["label","Label"],["act","Act"],["scene","Scene"],["segment","Segment"],["standby","Standby"],["go","Go"],["fadeIn","Fade In"],["fadeOut","Fade Out"],["delay","Delay"],["follow","Follow"]];
+function openCueModal(id){
+  const n=S.session.notes.find(x=>x.id===id); if(!n) return;
+  const ci=n.cueInfo||{};
+  const val=k=> k==="cue" ? (n.cue||"") : (ci[k]||"");
+  const fld=([k,lbl])=>`<label class="cue-f"><span>${lbl}</span><input data-cf="${k}" value="${esc(val(k))}" spellcheck="false" /></label>`;
+  modal(`<div class="modal cue-modal">
+    <h3>Cue details</h3>
+    <div class="cue-grid">${CUE_FIELDS.map(fld).join("")}</div>
+    <label class="cue-f full"><span>Description</span><textarea data-cf="description" rows="3" spellcheck="false">${esc(ci.description||"")}</textarea></label>
+    <div class="row"><button class="btn ghost" id="cueCancel">Cancel</button><button class="btn primary" id="cueSave">Save</button></div>
+  </div>`);
+  $("#cueCancel").onclick=closeModal;
+  $("#cueSave").onclick=()=>{
+    const get=k=>{ const el=document.querySelector(`[data-cf="${k}"]`); return el?el.value.trim():""; };
+    n.cue=get("cue");
+    n.cueInfo={}; CUE_FIELDS.forEach(([k])=>{ if(k!=="cue") n.cueInfo[k]=get(k); }); n.cueInfo.description=get("description");
+    touch(); closeModal(); render(); toast("Cue saved");
+  };
+}
+
+function tcCell(n){
+  if(n.mode==="clock") return `<span class="note-tc clock" title="Time of day">${clockHMS(n.clock)}</span>`;
+  if(n.mode==="tc") return `<input class="note-tc-in" data-tcedit="${n.id}" data-tcmode="tc" value="${esc(n.tc||"00:00:00:00")}" spellcheck="false" title="Edit timecode" />`;
+  return `<input class="note-tc-in jumpable" data-tcedit="${n.id}" data-tcmode="media" data-jumpsec="${n.t}" value="${mediaTc(n.t)}" readonly spellcheck="false" title="Click to jump to frame · click again to edit" />`;
+}
+function renderBreakerRow(n){
+  const def=(BREAKERS[n.breakerType]||BREAKERS.block).label;
+  return `<div class="brk-row brk-${n.breakerType||"block"}">
+    <span class="brk-tc">${tcCell(n)}</span>
+    <span class="brk-bar">
+      <span class="brk-line"></span>
+      <input class="brk-label" data-brklabel="${n.id}" value="${esc(n.label||"")}" placeholder="${esc(def)}" spellcheck="false" />
+      <span class="brk-line"></span>
+    </span>
+    <button class="note-del" data-notedel="${n.id}" title="Delete breaker"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4h9M6 4V2.5h3V4M5 4l.5 8h4l.5-8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>`;
+}
+function renderNoteRow(n){
+  if(n.kind==="breaker") return renderBreakerRow(n);
+  const tag=n.tag?noteTag(n.tag):null;
+  const chipInner = tag ? `<span class="qc-ic" style="border-color:${tag.color};color:${tag.color}">${tag.icon}</span><span class="qc-lbl">${esc(tag.label)}</span>`
+                        : `<span class="qc-none">+ tag</span>`;
+  const chipStyle = `background:var(--paper-2);border-color:var(--paper-line)`;
+  const chip = `<button class="note-chip" data-tagchip="${n.id}" style="${chipStyle}">${chipInner}</button>`;
+  const menu = S.notes.tagMenuFor===n.id ? `<div class="tag-menu" data-tagmenu="${n.id}">
+      ${NOTE_TAGS.map(t=>`<button class="tm-item" data-settag="${n.id}|${t.id}" style="color:${t.color}"><span class="tm-dot" style="background:${t.color}"></span>${esc(tagLabel(t.id))}</button>`).join("")}
+      <button class="tm-item tm-clear" data-settag="${n.id}|">Clear tag</button>
+    </div>` : "";
+
+  const imgBtn = n.img
+    ? `<button class="note-img has" data-imgview="${n.id}" title="View attached image"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="2"/><circle cx="5.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/><path d="M3 12l3.5-3.5 2.5 2 2-2L13 11" stroke-linejoin="round"/></svg></button>`
+    : `<button class="note-img" data-imgadd="${n.id}" title="Attach image"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9.5 4.5l-4 4a1.7 1.7 0 0 0 2.4 2.4l4.2-4.2a3 3 0 0 0-4.2-4.2L3.6 6.9a4.3 4.3 0 0 0 6 6L13 9.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+
+  return `<div class="note-row">
+    <button class="note-cue" data-cueopen="${n.id}" title="Cue details">${n.cue?esc(n.cue):`<span class="cue-dash">\u2014</span>`}</button>
+    <span class="note-tc-cell">${tcCell(n)}</span>
+    <span class="note-chip-cell">${chip}${menu}</span>
+    <span class="note-text-cell">
+      <input class="note-text" data-noteedit="${n.id}" value="${esc(n.text)}" placeholder="(no text)" spellcheck="false" />
+      <button class="note-expand hidden" data-noteexpand="${n.id}" title="Show full text"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4.5h10M2 7h10M2 9.5h6" stroke-linecap="round"/></svg></button>
+    </span>
+    ${imgBtn}
+    <button class="note-del" data-notedel="${n.id}" title="Delete note"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4h9M6 4V2.5h3V4M5 4l.5 8h4l.5-8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>`;
+}
+function renderNotes(){
+  const sess=S.session;
+  if(!Array.isArray(sess.notes)) sess.notes=[];
+  const mAvail=mediaAvailable();
+  const mode = (S.notes.mode==="media" && !mAvail) ? "clock" : S.notes.mode;
+  const list=sortedNotes();
+  const ICON=(d)=>`<svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.6">${d}</svg>`;
+  return `<div class="notes-wrap">
+    <div class="cap">
+      <div class="cap-top">
+        <div class="cap-mode">
+          <button data-notemode="tc" class="${mode==="tc"?"on":""}" title="Production timecode (MTC / stopwatch / manual)">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="3.5" width="10" height="6" rx="1"/><path d="M3.4 5.4v2.2M5.1 5.4v2.2M6.8 5.4v2.2M9.6 5.4v2.2" stroke-linecap="round"/></svg> Timecode
+          </button>
+          <button data-notemode="clock" class="${mode==="clock"?"on":""}" title="Stamp the time of day">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6.5" cy="6.5" r="5"/><path d="M6.5 3.7v3l2 1.1" stroke-linecap="round"/></svg> Clock
+          </button>
+          <button data-notemode="media" class="${mode==="media"?"on":""}" title="${mAvail?"Pin to the media timeline":"Load media"}">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="3" width="10" height="7" rx="1.5"/><path d="M5 5.2l2.6 1.3L5 7.8z" fill="currentColor" stroke="none"/></svg> Media
+          </button>
+        </div>
+        <span class="cap-clock" id="capReadout"></span>
+      </div>
+
+      ${mode==="tc" ? `<div class="tc-src">
+        <div class="tc-src-row">
+          <button class="btn sm ${midi.connected?"":"primary"}" id="midiConnect">${midi.connected?"MIDI on":(midi.supported?"Connect MIDI":"MIDI unavailable")}</button>
+          ${midi.connected ? `<select class="tc-port" id="midiPort">${midi.inputs.length?midi.inputs.map(i=>`<option value="${i.id}" ${i.id===midi.inputId?"selected":""}>${esc(i.name)}</option>`).join(""):`<option value="">No input ports</option>`}</select>` : ""}
+          <span class="tc-or">or type</span>
+          <input class="tc-manual" id="tcManual" placeholder="HH:MM:SS:FF" value="${esc(S.notes.manualTc||"")}" spellcheck="false" />
+        </div>
+        <div class="sw-row">
+          <span class="sw-label">Stopwatch</span>
+          <span class="sw-display ${sw.running?"run":""}" id="swDisplay">${swTc()}</span>
+          <button class="sw-btn" id="swToggle" title="${sw.running?"Pause":"Start"}">${sw.running
+            ? `<svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor"><rect x="2.5" y="2" width="3" height="9" rx="1"/><rect x="7.5" y="2" width="3" height="9" rx="1"/></svg>`
+            : `<svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor"><path d="M3 2.2v8.6l7-4.3z"/></svg>`} ${sw.running?"Pause":"Start"}</button>
+          <button class="sw-btn ghost" id="swReset" title="Reset"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6.5a3.5 3.5 0 1 1 1 2.5M3 4v2.5h2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Reset</button>
+        </div>
+      </div>` : ""}
+
+      <div class="qtags">
+        ${NOTE_TAGS.map(t=> S.notes.editTags
+          ? `<span class="qtag-edit" style="color:${t.color}"><span class="ic">${t.icon}</span><input data-taglabel="${t.id}" value="${esc(tagLabel(t.id))}" maxlength="24" spellcheck="false" aria-label="Rename ${esc(tagLabel(t.id))} tag" /></span>`
+          : `<button class="qtag" data-qtag="${t.id}" title="${esc(tagLabel(t.id))} — \u2318${t.icon}"><span class="ic" style="color:${t.color};border-color:${t.color}">${t.icon}</span>${esc(tagLabel(t.id))}</button>`
+        ).join("")}
+        ${S.notes.editTags
+          ? `<button class="qtag-act" id="tagsDone">Done</button><button class="qtag-act ghost" id="tagsReset" title="Restore default names">Reset</button>`
+          : `<button class="qtag-act ghost" id="tagsEdit" title="Rename quick-tags"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8.2 1.8l2 2L4 10l-2.6.6L2 8z" stroke-linejoin="round"/></svg> Rename</button>`}
+      </div>
+
+      <div class="brk-btns">
+        <button class="brk-btn" data-breaker="act" title="Act — \u2318A"><span class="brk-swatch a"></span>Act</button>
+        <button class="brk-btn" data-breaker="scene" title="Scene — \u2318S"><span class="brk-swatch s"></span>Scene</button>
+        <button class="brk-btn" data-breaker="block" title="Block — \u2318B"><span class="brk-swatch b"></span>Block</button>
+      </div>
+    </div>
+
+    <div class="compose">
+      <input id="noteInput" autocomplete="off" placeholder="Add a note\u2026" />
+      <button class="btn primary" id="noteAdd"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 2.5v9M2.5 7h9" stroke-linecap="round"/></svg> Add</button>
+    </div>
+
+    ${list.length ? `<div class="note-list">${list.map(renderNoteRow).join("")}</div>
+      <div class="notes-export">
+        <div class="ex-fps">
+          <label>Frame rate (SMPTE / EDL)</label>
+          <div class="seg-ctrl" id="notesFps">
+            ${[24,25,30].map(f=>`<button data-fps="${f}" class="${S.notes.fps===f?"on":""}">${f}</button>`).join("")}
+          </div>
+        </div>
+        <button class="btn" id="notesCsv">${ICON('<path d="M7.5 1.5v8m0 0L4.5 6.5M7.5 9.5l3-3M2.5 11v1.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V11" stroke-linecap="round" stroke-linejoin="round"/>')} CSV</button>
+        <button class="btn" id="notesEdl">${ICON('<path d="M7.5 1.5v8m0 0L4.5 6.5M7.5 9.5l3-3M2.5 11v1.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V11" stroke-linecap="round" stroke-linejoin="round"/>')} EDL</button>
+        <button class="btn" id="notesMd">${ICON('<path d="M7.5 1.5v8m0 0L4.5 6.5M7.5 9.5l3-3M2.5 11v1.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V11" stroke-linecap="round" stroke-linejoin="round"/>')} MD</button>
+        <button class="btn" id="notesJson" title="Lossless — re-importable into Density Marker">${ICON('<path d="M7.5 1.5v8m0 0L4.5 6.5M7.5 9.5l3-3M2.5 11v1.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V11" stroke-linecap="round" stroke-linejoin="round"/>')} JSON</button>
+        <button class="btn ghost" id="notesImport" title="Merge notes from a CSV or JSON file (e.g. another department's log)">${ICON('<path d="M7.5 9.5v-8m0 0L4.5 4.5M7.5 1.5l3 3M2.5 11v1.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V11" stroke-linecap="round" stroke-linejoin="round"/>')} Import</button>
+      </div>`
+    : `<div class="note" style="margin-top:24px"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.5v4M8 11h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>No notes yet.</span></div>
+      <div style="margin-top:14px"><button class="btn ghost" id="notesImport">${ICON('<path d="M7.5 9.5v-8m0 0L4.5 4.5M7.5 1.5l3 3M2.5 11v1.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V11" stroke-linecap="round" stroke-linejoin="round"/>')} Import notes</button></div>`}
+  </div>`;
+}
+
+function smpte(sec,fps){
+  sec=Math.max(0,sec||0); fps=fps||25;
+  let s=Math.floor(sec); let f=Math.round((sec-s)*fps);
+  if(f>=fps){ f-=fps; s+=1; }
+  const h=Math.floor(s/3600), m=Math.floor(s%3600/60), ss=s%60, p=n=>String(n).padStart(2,"0");
+  return `${p(h)}:${p(m)}:${p(ss)}:${p(f)}`;
+}
+function csvCell(v){ v=String(v==null?"":v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function buildNotesExport(kind){
+  const sess=S.session, fps=S.notes.fps||25, list=sortedNotes(), title=sess.title||"Density Marker";
+  const noteText=n=> n.kind==="breaker" ? (n.label||(BREAKERS[n.breakerType]||BREAKERS.block).label) : (n.text||"");
+  const noteTagLbl=n=> n.kind==="breaker" ? (n.breakerType||"block").toUpperCase() : (n.tag?noteTag(n.tag).label:"");
+  if(kind==="json"){
+    const payload={ app:"density-marker", version:1, title, fps, exportedAt:Date.now(), notes:list };
+    return {text:JSON.stringify(payload,null,2), ext:"json", mime:"application/json"};
+  }
+  if(kind==="csv"){
+    const rows=[["Cue","Timecode","Seconds","TimeOfDay","Tag","Note"]];
+    list.forEach(n=>{
+      const label=noteTagLbl(n);
+      if(n.mode==="media") rows.push([n.cue||"",smpte(n.t,fps),(n.t||0).toFixed(3),"",label,noteText(n)]);
+      else if(n.mode==="tc") rows.push([n.cue||"",n.tc||"",tcToSeconds(n.tc||"0:0:0:0",n.tcFps||fps).toFixed(3),"",label,noteText(n)]);
+      else rows.push([n.cue||"","","",new Date(n.clock).toLocaleString(),label,noteText(n)]);
+    });
+    return {text:rows.map(r=>r.map(csvCell).join(",")).join("\r\n"), ext:"csv", mime:"text/csv"};
+  }
+  if(kind==="md"){
+    const lines=[`# ${title} \u2014 notes\n`];
+    list.forEach(n=>{ const stamp=n.mode==="media"?mediaTc(n.t):n.mode==="tc"?(n.tc||"\u2014"):clockHMS(n.clock);
+      if(n.kind==="breaker"){ lines.push(`\n**[${stamp}] \u2014\u2014 ${noteText(n).toUpperCase()} \u2014\u2014**\n`); return; }
+      const cue=n.cue?`\`${n.cue}\` `:""; const tg=n.tag?` _(${noteTag(n.tag).label})_`:""; lines.push(`- ${cue}**[${stamp}]**${tg} ${n.text||""}`.replace(/\s+$/,"")); });
+    return {text:lines.join("\n")+"\n", ext:"md", mime:"text/markdown"};
+  }
+  // EDL (CMX3600-style markers) — timeline notes (media + production timecode)
+  const timeline=list.filter(n=>n.mode==="media"||n.mode==="tc");
+  let edl=`TITLE: ${title.toUpperCase().slice(0,70)}\nFCM: NON-DROP FRAME\n\n`, i=1;
+  timeline.forEach(n=>{
+    let tin,tout;
+    if(n.mode==="tc"){ const r=n.tcFps||fps; tin=normTc(n.tc,r); tout=framesToTc(tcToFrames(n.tc,r)+1,r); }
+    else { tin=smpte(n.t,fps); tout=smpte(n.t+1/fps,fps); }
+    const tag=n.kind==="breaker" ? {edl:"White",label:(n.breakerType||"block").toUpperCase()} : (n.tag?noteTag(n.tag):{edl:"White",label:""});
+    const name=(((tag.label?tag.label+": ":"")+noteText(n)).replace(/[\r\n]+/g," ").slice(0,200))||"Marker";
+    edl+=`${String(i).padStart(3,"0")}  001      V     C        ${tin} ${tout} ${tin} ${tout}\n`;
+    edl+=` |C:ResolveColor${tag.edl} |M:${name} |D:1\n\n`; i++;
+  });
+  if(!timeline.length) edl+="* No timeline notes. Use Media or Timecode mode to create timeline markers.\n";
+  return {text:edl, ext:"edl", mime:"text/plain", note: timeline.length<list.length?`EDL exported ${timeline.length} timeline marker${timeline.length===1?"":"s"} (clock notes can't be timeline markers).`:null};
+}
+function downloadNotes(kind){
+  const sess=S.session; if(!sess||!sess.notes||!sess.notes.length){ toast("No notes to export."); return; }
+  const r=buildNotesExport(kind);
+  const blob=new Blob([r.text],{type:r.mime+";charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download=(sess.title||"notes").replace(/[^\w-]+/g,"_")+"_notes."+r.ext;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast(r.note || ("Downloaded ."+r.ext));
+}
+function parseCsvText(text){
+  const rows=[]; let row=[], cur="", q=false;
+  for(let i=0;i<text.length;i++){ const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=c; }
+    else { if(c==='"') q=true; else if(c===","){ row.push(cur); cur=""; } else if(c==="\n"){ row.push(cur); rows.push(row); row=[]; cur=""; } else if(c==="\r"){} else cur+=c; }
+  }
+  if(cur!==""||row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+function matchTagId(label){
+  if(!label) return null; const l=String(label).trim().toLowerCase();
+  const t=NOTE_TAGS.find(t=>tagLabel(t.id).toLowerCase()===l || t.label.toLowerCase()===l || t.id.toLowerCase()===l);
+  return t?t.id:null;
+}
+function importNotes(file){
+  if(!file||!S.session) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const text=String(reader.result||""); const trimmed=text.trim(); let added=0;
+    try{
+      if(/\.json$/i.test(file.name) || trimmed.startsWith("{") || trimmed.startsWith("[")){
+        const data=JSON.parse(trimmed); const arr=Array.isArray(data)?data:(data.notes||[]);
+        pushUndo();
+        arr.forEach(n=>{ if(n&&typeof n==="object"){ const copy={...n, id:uid(), createdAt:Date.now()}; S.session.notes.push(copy); added++; } });
+      } else {
+        const rows=parseCsvText(text); if(!rows.length){ toast("Empty file."); return; }
+        const header=rows.shift().map(h=>h.trim().toLowerCase());
+        const idx=name=>header.indexOf(name);
+        const ci=idx("cue"), tiCol=idx("timecode"), si=idx("seconds"), todi=idx("timeofday"), tgi=idx("tag"), ni=idx("note");
+        pushUndo();
+        rows.forEach(r=>{
+          if(!r.length || r.every(c=>!String(c).trim())) return;
+          const cue=ci>=0?r[ci]:"", tcv=tiCol>=0?(r[tiCol]||"").trim():"", secStr=si>=0?(r[si]||"").trim():"", todv=todi>=0?(r[todi]||"").trim():"", tagLbl=tgi>=0?r[tgi]:"", txt=ni>=0?r[ni]:"";
+          const secs=parseFloat(secStr); let note;
+          if(secStr!=="" && !isNaN(secs)) note={mode:"media", t:secs, clock:null, tc:null, tcFps:null};
+          else if(tcv) note={mode:"tc", tc:normTc(tcv,S.notes.fps), tcFps:S.notes.fps, t:null, clock:null};
+          else if(todv){ const d=Date.parse(todv); note={mode:"clock", clock:isNaN(d)?Date.now():d, t:null, tc:null, tcFps:null}; }
+          else note={mode:"tc", tc:null, tcFps:S.notes.fps, t:null, clock:null};
+          S.session.notes.push({id:uid(), ...note, tag:matchTagId(tagLbl), text:String(txt||"").trim(), cue:String(cue||"").trim(), img:null, createdAt:Date.now()});
+          added++;
+        });
+      }
+    }catch(e){ toast("Couldn't read that file — expected a Density Marker CSV or JSON."); return; }
+    if(added){ touch(); render(); toast(`Imported ${added} note${added===1?"":"s"} \u2014 \u2318Z to undo`); }
+    else toast("No notes found in that file.");
+  };
+  reader.onerror=()=>toast("Couldn't read that file.");
+  reader.readAsText(file);
+}
+function copyNotes(){
+  const sess=S.session; if(!sess||!sess.notes||!sess.notes.length){ toast("No notes to copy."); return; }
+  navigator.clipboard.writeText(buildNotesExport("md").text).then(()=>toast("Copied notes as Markdown")).catch(()=>toast("Copy failed"));
+}
+
+/* ============================================================
+   LIBRARY
+   ============================================================ */
+function collName(id){ const c=S.db.collections.find(c=>c.id===id); return c?c.name:"Inbox"; }
+function openLibrary(){
+  const colls=S.db.collections;
+  const counts={}; S.db.sessions.forEach(s=>{ const k=s.collectionId||"inbox"; counts[k]=(counts[k]||0)+1; });
+  const list = S.libColl==="all" ? S.db.sessions : S.db.sessions.filter(s=>(s.collectionId||"inbox")===S.libColl);
+  const sorted=[...list].sort((a,b)=>b.updatedAt-a.updatedAt);
+  const root=$("#libRoot");
+  root.innerHTML=`<div class="lib-scrim" id="libScrim"><div class="lib-panel">
+    <div class="lib-bar">
+      <h3>Library</h3>
+      <div>
+        <button class="btn sm" id="newColl"><svg width="13" height="13" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M7 2v10M2 7h10" stroke-linecap="round"/></svg> New collection</button>
+        <button class="icon-btn" id="libClose" title="Close"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+    <div class="coll-bar">
+      <button class="coll-pill ${S.libColl==="all"?"active":""}" data-coll="all">All <span class="n">${S.db.sessions.length}</span></button>
+      ${colls.map(c=>`<button class="coll-pill ${S.libColl===c.id?"active":""}" data-coll="${c.id}">${esc(c.name)} <span class="n">${counts[c.id]||0}</span></button>`).join("")}
+    </div>
+    <div class="lib-scroll">
+    ${sorted.length?`<div class="sess-grid">${sorted.map(s=>`
+      <button class="sess-card" data-open="${s.id}">
+        <span class="src">${srcLabel(s.sourceType)}</span>
+        <h3>${esc(s.title)}</h3>
+        <div class="meta"><span>${(s.notes&&s.notes.length)||0} marks</span><span>${relTime(s.updatedAt)}</span></div>
+        <span class="sess-del" data-delsess="${s.id}" title="Delete"><svg width="13" height="13" viewBox="0 0 13 13" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 3.5h7M5 3V2h3v1M4.5 5.5v4M8.5 5.5v4M3.5 3.5l.5 7h5l.5-7" stroke-linecap="round"/></svg></span>
+      </button>`).join("")}</div>`
+    :`<div class="lib-empty"><div class="big">${S.libColl==="all"?"Nothing saved yet":"This collection is empty"}</div><p>Save the current log to keep it here.</p></div>`}
+    </div>
+  </div></div>`;
+  $("#libScrim").addEventListener("mousedown",e=>{ if(e.target.id==="libScrim") closeLibrary(); });
+  $("#libClose").onclick=closeLibrary;
+  const nc=$("#newColl"); if(nc) nc.onclick=openNewColl;
+  $$("#libRoot [data-coll]").forEach(b=>b.onclick=()=>{ S.libColl=b.dataset.coll; openLibrary(); });
+  $$("#libRoot [data-open]").forEach(b=>b.onclick=()=>{ closeLibrary(); openSession(b.dataset.open); });
+  $$("#libRoot [data-delsess]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const id=b.dataset.delsess; if(confirm("Delete this saved log permanently?")){ S.db.sessions=S.db.sessions.filter(s=>s.id!==id); Store.save(); openLibrary(); } });
+}
+function closeLibrary(){ const r=$("#libRoot"); if(r) r.innerHTML=""; }
+function srcLabel(t){ return {record:"Recording",upload:"Media file",paste:"Pasted",youtube:"YouTube",notes:"Log"}[t]||"Session"; }
+function relTime(ts){
+  const d=(Date.now()-ts)/1000;
+  if(d<60)return "just now"; if(d<3600)return Math.floor(d/60)+"m ago";
+  if(d<86400)return Math.floor(d/3600)+"h ago"; if(d<604800)return Math.floor(d/86400)+"d ago";
+  return new Date(ts).toLocaleDateString();
+}
+
+/* ============================================================
+   YOUTUBE
+   ============================================================ */
+function ytId(url){
+  const m=String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+  return m?m[1]:null;
+}
+function renderYouTube(){
+  const y=S.yt;
+  return topbar(`YouTube summarizer`,``) + `<div class="scroll"><div class="yt">
+    <div class="empty-h" style="font-size:26px">Long video, <em>short read.</em></div>
+
+    <div class="yt-input-row" style="margin-top:24px">
+      <div class="field">
+        <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="3.5" width="14" height="10" rx="2.5"/><path d="M7 6.5v4l3.5-2-3.5-2z" fill="currentColor" stroke="none"/></svg>
+        <input id="ytUrl" placeholder="https://www.youtube.com/watch?v=…" value="${esc(y.url)}" />
+      </div>
+      <button class="btn" id="ytFetch">Load video</button>
+    </div>
+
+    ${y.info?`<div class="yt-card">
+      <img class="yt-thumb" src="${esc(y.info.thumbnail)}" alt="" onerror="this.style.opacity=.3"/>
+      <div class="yt-meta"><h3>${esc(y.info.title)}</h3><p>${esc(y.info.author||"")}</p></div>
+    </div>`:""}
+
+    <div class="note" style="margin-top:20px"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.5v4M8 11h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span>Open the video → <b>…&nbsp;more → Show transcript</b>, then paste it below.</span></div>
+
+    <div class="yt-helper">
+      <span>Or use a dedicated extractor:</span>
+      <a class="btn ext" href="https://youtube-transcript.ai" target="_blank" rel="noopener noreferrer">
+        Open youtube-transcript.ai
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.5 2.5H2.5v8h8v-2M7.5 2.5h3v3M10.5 2.5l-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+
+    <span class="label-sm">Transcript</span>
+    <textarea class="ta mono" id="ytText" placeholder="Paste the video transcript here…">${esc(y.transcript)}</textarea>
+
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+      <button class="btn primary" id="ytSummarize" ${y.transcript.trim().length>40?"":"disabled"}>
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7.5 1.5l1.4 3.1 3.1 1.4-3.1 1.4-1.4 3.1-1.4-3.1L2.5 6l3.1-1.4 1.4-3.1z" stroke-linejoin="round"/></svg>
+        Summarize video
+      </button>
+      <button class="btn" id="ytToStudio" ${y.transcript.trim().length>40?"":"disabled"}>Open as transcript</button>
+      ${y.loading?'<span class="spinner"></span>':""}
+    </div>
+
+    ${y.error?`<div class="note err" style="margin-top:16px"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.5v4M8 11h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>${esc(y.error)}</span></div>`:""}
+
+    ${y.summary?ytSummaryCard(y.summary):""}
+  </div></div>`;
+}
+function ytSummaryCard(sm){
+  const sec=(e,i)=>i?`<div class="sum-sec"><div class="eyebrow">${e}</div>${i}</div>`:"";
+  return `<div class="sum-card" style="margin-top:22px">
+    ${sec("Overview", sm.overview?`<div class="sum-overview">${esc(sm.overview)}</div>`:"")}
+    ${sec("Key points",(sm.keyPoints&&sm.keyPoints.length)?sm.keyPoints.map(p=>`<div class="sum-li"><span class="dot"></span><span>${esc(p)}</span></div>`).join(""):"")}
+    ${sec("Themes",(sm.themes&&sm.themes.length)?`<div class="theme-tags">${sm.themes.map(t=>`<span class="theme-tag">${esc(t)}</span>`).join("")}</div>`:"")}
+    ${sec("Timestamped highlights",(sm.highlights&&sm.highlights.length)?sm.highlights.map(h=>`<div class="hl-row"><span class="hl-time" style="cursor:default">${esc(h.time)}</span><span class="hl-note">${esc(h.note)}</span></div>`).join(""):"")}
+  </div>`;
+}
+
+/* ============================================================
+   COLOR
+   ============================================================ */
+function shade(hex){ // lighten toward white for readable text on dark chip wash
+  const c=hex.replace("#",""); let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
+  r=Math.round(r+(255-r)*.45);g=Math.round(g+(255-g)*.45);b=Math.round(b+(255-b)*.45);
+  return `rgb(${r},${g},${b})`;
+}
+
+/* ============================================================
+   AUDIO + WAVEFORM
+   ============================================================ */
+let wavePeaks=null;
+async function loadAudioFromBlob(blob, name){
+  const url=URL.createObjectURL(blob);
+  audio.src=url; audio.playbackRate=S.rate;
+  S.session.audioName=name||S.session.audioName;
+  try{
+    const buf=await blob.arrayBuffer();
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const decoded=await ctx.decodeAudioData(buf.slice(0));
+    S.session.duration=decoded.duration;
+    const ch=decoded.getChannelData(0); const N=620; const block=Math.max(1,Math.floor(ch.length/N));
+    const peaks=new Array(N);
+    for(let i=0;i<N;i++){ let mx=0; const s=i*block; for(let j=0;j<block;j++){ const v=Math.abs(ch[s+j]||0); if(v>mx)mx=v; } peaks[i]=mx; }
+    const max=Math.max(...peaks,0.01); wavePeaks=peaks.map(p=>p/max);
+    ctx.close();
+  }catch(e){ wavePeaks=null; }
+}
+function drawWave(){
+  const cv=$("#waveCanvas"); if(!cv) return;
+  const wrap=cv.parentElement; const dpr=window.devicePixelRatio||1;
+  const w=wrap.clientWidth, h=wrap.clientHeight; if(!w||!h) return;
+  cv.width=w*dpr; cv.height=h*dpr; const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+  const dur=audio.duration||S.session.duration||0;
+  const prog=dur?clamp(audio.currentTime/dur,0,1):0;
+  const peaks=wavePeaks; const mid=h/2; const playedX=w*prog;
+  if(peaks){
+    const n=peaks.length; const bw=w/n;
+    for(let i=0;i<n;i++){
+      const x=i*bw; const bh=Math.max(1.5,peaks[i]*(h*0.82));
+      ctx.fillStyle = x<=playedX ? "#C8CCD2" : "#3A414E";
+      ctx.fillRect(x, mid-bh/2, Math.max(1,bw-0.6), bh);
+    }
+  } else {
+    const th=4, y=mid-th/2;
+    ctx.fillStyle="#2A2F39"; ctx.fillRect(0,y,w,th);
+    ctx.fillStyle="#C8CCD2"; ctx.fillRect(0,y,playedX,th);
+  }
+  drawMarkers(ctx,w,h,dur);
+  // playhead
+  ctx.fillStyle="#fff"; ctx.fillRect(playedX-0.6,1,1.4,h-2);
+  if(!peaks){ ctx.beginPath(); ctx.arc(playedX,mid,5,0,Math.PI*2); ctx.fill(); }
+}
+function drawMarkers(ctx,w,h,dur){
+  if(!dur||!S.session) return;
+  (S.session.notes||[]).forEach(nt=>{
+    if(nt.mode!=="media") return;
+    const x=clamp((nt.t||0)/dur,0,1)*w;
+    const col=nt.tag?noteTag(nt.tag).color:"#CBD2DA";
+    ctx.globalAlpha=.9; ctx.fillStyle=col; ctx.fillRect(x-1,0,2,h); ctx.globalAlpha=1;
+    ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x-5,0); ctx.lineTo(x+5,0); ctx.lineTo(x,8); ctx.closePath(); ctx.fill();
+  });
+}
+function drawRuler(){
+  const cv=$("#rulerCanvas"); if(!cv) return;
+  const dpr=window.devicePixelRatio||1;
+  const w=cv.clientWidth, h=cv.clientHeight||18; if(!w) return;
+  cv.width=w*dpr; cv.height=h*dpr; const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+  const dur=audio.duration||S.session.duration||0; if(!dur) return;
+  const steps=[1,2,5,10,15,30,60,120,300,600,900,1800,3600,7200];
+  const minPx=82; let interval=steps[steps.length-1];
+  for(const s of steps){ if((s/dur)*w>=minPx){ interval=s; break; } }
+  ctx.fillStyle="#5B626E"; ctx.font="10px "+getComputedStyle(document.body).getPropertyValue("--font-mono");
+  ctx.textBaseline="top";
+  for(let t=0;t<=dur+0.001;t+=interval){
+    const x=clamp(t/dur,0,1)*w;
+    ctx.fillStyle="#2D323C"; ctx.fillRect(x===0?0:x-0.5,0,1,5);
+    ctx.fillStyle="#6C727C";
+    const label=fmt(t);
+    let lx=x+3; const tw=ctx.measureText(label).width;
+    if(lx+tw>w) lx=x-tw-3;
+    ctx.fillText(label, Math.max(0,lx), 6);
+  }
+}
+let rafId=null;
+function setTcCur(t){ const c=$("#tcCur"); if(c && document.activeElement!==c) c.value=mediaTc(t); }
+function syncPlayhead(){
+  cancelAnimationFrame(rafId);
+  const step=()=>{
+    if($("#waveCanvas")) drawWave();
+    setTcCur(audio.currentTime);
+    updatePlayingSeg();
+    if(S.playing) rafId=requestAnimationFrame(step);
+  };
+  step();
+}
+function updatePlayingSeg(){
+  if(S.tab!=="transcript"||!S.session) return;
+  const segs=$$(".seg"); if(!segs.length) return;
+  const t=audio.currentTime; let idx=-1;
+  for(let i=0;i<S.session.segments.length;i++){ if(S.session.segments[i].start<=t+0.05) idx=i; else break; }
+  segs.forEach((el,i)=>{
+    const on = i===idx && (S.playing || audio.currentTime>0);
+    if(on && !el.classList.contains("is-playing")){
+      el.classList.add("is-playing");
+      if(S.playing){ const r=el.getBoundingClientRect(); const sc=$("#studioScroll"); if(sc){ const sr=sc.getBoundingClientRect(); if(r.top<sr.top+60||r.bottom>sr.bottom-40) el.scrollIntoView({block:"center",behavior:"smooth"}); } }
+    } else if(!on){ el.classList.remove("is-playing"); }
+  });
+}
+function seekTo(sec){
+  if(!audio.src) return;
+  sec=Math.max(0, sec||0);
+  if(!audio.paused) audio.pause();
+  S.playing=false; updateTransportBtn();
+  const apply=()=>{ try{ audio.currentTime=sec; }catch(e){} };
+  if(audio.readyState>=1) apply();
+  else audio.addEventListener("loadedmetadata", apply, {once:true});
+  const repaint=()=>{ if($("#waveCanvas")) drawWave(); setTcCur(audio.currentTime); };
+  audio.addEventListener("seeked", repaint, {once:true});
+  repaint();
+}
+function markOverflow(){
+  $$("[data-noteexpand]").forEach(btn=>{
+    const cell=btn.parentElement, inp=cell&&cell.querySelector(".note-text");
+    if(!inp) return;
+    if(inp.scrollWidth > inp.clientWidth + 2) btn.classList.remove("hidden");
+    else btn.classList.add("hidden");
+  });
+}
+let popWin=null, popTimer=null;
+let enterTimer=null;
+function isPopped(){ return !!(popWin && !popWin.closed); }
+function syncPop(){
+  if(!isPopped()||!popWin._v) return;
+  try{ const v=popWin._v; if(Math.abs(v.currentTime-audio.currentTime)>0.3) v.currentTime=audio.currentTime; if(audio.paused) v.pause(); else v.play().catch(()=>{}); }catch(e){}
+}
+function closePop(){ if(popTimer){clearInterval(popTimer);popTimer=null;} try{ if(popWin&&!popWin.closed) popWin.close(); }catch(e){} popWin=null; audio.muted=false; render(); }
+function popoutVideo(){
+  if(isPopped()){ closePop(); toast("Video back in the timeline."); return; }
+  if(!audio.src || !S.session || !S.session.isVideo){ toast("Load a video first."); return; }
+  try{
+    popWin=window.open("", "dm_video", "width=1000,height=620");
+    if(!popWin){ toast("Popup blocked — allow popups for this page, or open the file directly in a browser."); return; }
+    const d=popWin.document;
+    d.title="Video · "+(S.session.title||"Density Marker");
+    d.body.style.cssText="margin:0;background:#000;display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden";
+    const v=d.createElement("video");
+    v.src=audio.currentSrc||audio.src; v.controls=true; v.playsInline=true;
+    v.style.cssText="max-width:100%;max-height:100%;background:#000";
+    try{ v.currentTime=audio.currentTime; }catch(e){}
+    d.body.appendChild(v); popWin._v=v;
+    audio.muted=true; // popup provides the audio; avoid a double stream
+    if(!audio.paused) v.play().catch(()=>{});
+    popTimer=setInterval(()=>{ if(!popWin||popWin.closed){ clearInterval(popTimer); popTimer=null; popWin=null; audio.muted=false; render(); } }, 600);
+    render(); // remove the inline stage so the timeline fills the screen
+    toast("Video popped out — the timeline now fills the screen. Close that window to bring it back.");
+  }catch(err){ popWin=null; audio.muted=false; toast("Couldn't open a popup here. Try opening the HTML file directly in a browser."); }
+}
+
+/* ---------- file upload ---------- */
+async function handleFile(file){
+  if(!file) return;
+  if(!file.type.startsWith("audio/") && !file.type.startsWith("video/") && !/\.(mp3|wav|m4a|ogg|webm|aac|flac|mp4|mov|m4v)$/i.test(file.name)){
+    toast("That doesn't look like a media file."); return;
+  }
+  if(!S.session) S.session=newSession("upload");
+  S.session.sourceType="upload";
+  S.session.isVideo = file.type.startsWith("video/") || /\.(mp4|mov|m4v|avi|mkv|webm)$/i.test(file.name);
+  if(!S.session.title || /^untitled/i.test(S.session.title)) S.session.title = file.name.replace(/\.[^.]+$/,"");
+  if(S.notes.mode!=="media") S.notes.mode="media";
+  toast("Loading media…");
+  await loadAudioFromBlob(file, file.name);
+  render();
+  toast(S.session.isVideo ? "Video ready — play it and pin notes to the frame." : "Media ready — scrub the waveform and pin notes to the playhead.");
+}
+
+/* ---------- paste ---------- */
+function parsePaste(raw){
+  const sess=newSession("paste");
+  const lines=raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const tcRe=/^\[?\s*(\d{1,2}:\d{2}(?::\d{2})?)\s*\]?\s*/;
+  const spkRe=/^([A-Z0-9][\w .'-]{0,38}?)\s*[:：]\s+/;
+  let anyTime=false;
+  const rows=[];
+  for(const line of lines){
+    let rest=line, start=null, spkName=null;
+    const tm=rest.match(tcRe);
+    if(tm){ start=parseStamp(tm[1]); rest=rest.slice(tm[0].length); anyTime=true; }
+    const sm=rest.match(spkRe);
+    if(sm){ spkName=sm[1].trim(); rest=rest.slice(sm[0].length); }
+    if(!rest) continue;
+    rows.push({start,spkName,text:rest});
+  }
+  if(!rows.length) return null;
+  // assign timing if none present
+  if(!anyTime){
+    let cum=0;
+    rows.forEach(r=>{ r.start=cum; const w=r.text.split(/\s+/).length; cum+=Math.max(1.4,w/2.6); });
+  } else {
+    let last=0; rows.forEach(r=>{ if(r.start==null) r.start=last; last=r.start; });
+  }
+  // build speakers/segments
+  rows.forEach(r=>{
+    const sp=ensureSpeaker(sess, r.spkName||"Speaker 1");
+    sess.segments.push({id:uid(),start:r.start,end:null,speaker:sp.id,text:r.text});
+  });
+  if(!sess.speakers.length) ensureSpeaker(sess,"Speaker 1");
+  sess.duration=segEnd(sess,sess.segments.length-1);
+  return sess;
+}
+
+/* ============================================================
+   AI (Claude in the artifact)
+   ============================================================ */
+async function callClaude(prompt){
+  const res=await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({ model:"claude-sonnet-4-6", max_tokens:1000, messages:[{role:"user",content:prompt}] })
+  });
+  if(!res.ok){
+    let msg="The AI service returned an error ("+res.status+").";
+    if(res.status===401||res.status===403) msg="AI features aren't available in this environment.";
+    throw new Error(msg);
+  }
+  const data=await res.json();
+  return (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n").trim();
+}
+function parseJSON(text){
+  let t=text.replace(/```json/gi,"").replace(/```/g,"").trim();
+  const a=t.indexOf("{"), b=t.lastIndexOf("}");
+  if(a>=0&&b>a) t=t.slice(a,b+1);
+  return JSON.parse(t);
+}
+function transcriptText(sess){
+  return sess.segments.map((g,i)=>{ const sp=getSpeaker(sess,g.speaker); return `[${fmt(g.start)}] ${sp?sp.name:"Speaker"}: ${g.text}`; }).join("\n");
+}
+const SUMMARY_PROMPT = t => `You are summarizing a transcript. Reply with ONLY valid JSON, no prose, no code fences. Schema:
+{"overview": "2-3 sentence plain summary","keyPoints":["..."],"themes":["short label"],"actionItems":["..."],"highlights":[{"time":"mm:ss","note":"what happens"}]}
+Use timecodes that actually appear in the transcript for highlights (pick 3-6 important moments). If there are no clear action items, use an empty array. Keep points concise.
+
+TRANSCRIPT:
+${t}`;
+
+async function generateSummary(){
+  const sess=S.session;
+  if(!sess.segments.length) return;
+  sess.summaryLoading=true; sess.summaryError=null; render();
+  try{
+    const out=await callClaude(SUMMARY_PROMPT(transcriptText(sess)));
+    sess.summary=parseJSON(out);
+    sess.summaryLoading=false; render(); touch();
+  }catch(e){
+    sess.summaryLoading=false;
+    sess.summaryError = (e.message&&e.message.includes("JSON"))? "Couldn't read the AI response. Try regenerating." : (e.message||"Something went wrong.");
+    render();
+  }
+}
+
+async function ytSummarize(){
+  const y=S.yt; y.loading=true; y.error=null; render();
+  let header = y.info? `Video: "${y.info.title}" by ${y.info.author||"unknown"}.\n\n` : "";
+  try{
+    const out=await callClaude(SUMMARY_PROMPT(header+y.transcript));
+    y.summary=parseJSON(out); y.loading=false; render();
+  }catch(e){ y.loading=false; y.error=(e.message&&e.message.includes("JSON"))?"Couldn't read the AI response. Try again.":(e.message||"Something went wrong."); render(); }
+}
+
+/* ============================================================
+   LIBRARY OPS
+   ============================================================ */
+function upsertSession(sess){
+  const clean={...sess}; delete clean.summaryLoading; delete clean.summaryError;
+  const i=S.db.sessions.findIndex(s=>s.id===sess.id);
+  if(i>=0) S.db.sessions[i]=clean; else S.db.sessions.push(clean);
+}
+function openSession(id){
+  const s=S.db.sessions.find(s=>s.id===id); if(!s) return;
+  S.session=JSON.parse(JSON.stringify(s)); S.session.saved=true;
+  if(!Array.isArray(S.session.notes)) S.session.notes=[];
+  audio.removeAttribute("src"); audio.load(); wavePeaks=null; S.playing=false;
+  S.view="studio"; S.tab="notes"; render();
+  if(!audio.src && s.sourceType!=="paste") toast("Re-upload the audio to enable playback (audio isn't stored).");
+}
+
+/* ============================================================
+   MODALS + TOAST
+   ============================================================ */
+function toast(msg){
+  const w=$("#toastWrap"); const t=document.createElement("div"); t.className="toast";
+  t.innerHTML=`<svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 7.5l2.5 2.5 5-6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${esc(msg)}</span>`;
+  w.appendChild(t); setTimeout(()=>{ t.style.opacity="0"; t.style.transform="translateY(8px)"; t.style.transition="all .3s"; setTimeout(()=>t.remove(),300); },2800);
+}
+function closeModal(){ $("#modalRoot").innerHTML=""; }
+function modal(html){ $("#modalRoot").innerHTML=`<div class="scrim" id="scrim">${html}</div>`;
+  $("#scrim").addEventListener("mousedown",e=>{ if(e.target.id==="scrim") closeModal(); }); }
+
+function saveToLibrary(){
+  const sess=S.session;
+  if(sess.saved){ upsertSession(sess); Store.save(); toast("Updated in library"); return; }
+  modal(`<div class="modal">
+    <h3>Save to a collection</h3>
+    <p>Pick where this log lives, or make a new collection.</p>
+    <div class="coll-choose" id="collChoose">
+      ${S.db.collections.map(c=>`<button data-pick="${c.id}"><svg width="15" height="15" viewBox="0 0 15 15" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M2 4h4l1.3 1.7H13v6.3H2V4z" stroke-linejoin="round"/></svg>${esc(c.name)}</button>`).join("")}
+    </div>
+    <input class="modal-in" id="newCollName" placeholder="…or type a new collection name" />
+    <div class="row"><button class="btn ghost" id="mClose">Cancel</button><button class="btn primary" id="mCreate">Create &amp; save</button></div>
+  </div>`);
+  $("#mClose").onclick=closeModal;
+  $$("#collChoose button").forEach(b=>b.onclick=()=>{ commitSave(b.dataset.pick); });
+  $("#mCreate").onclick=()=>{ const name=$("#newCollName").value.trim(); if(!name){ toast("Name the collection or pick one."); return; }
+    const c={id:uid(),name}; S.db.collections.push(c); commitSave(c.id); };
+}
+function commitSave(collId){
+  const sess=S.session; sess.collectionId=collId; sess.saved=true; upsertSession(sess); Store.save(); closeModal(); render(); toast("Saved to "+collName(collId));
+}
+
+/* ============================================================
+   EVENT BINDING
+   ============================================================ */
+function bind(){
+  // ---- top bar ----
+  const te=$("#titleEdit"); if(te){ te.onblur=()=>{ S.session.title=te.value.trim()||"Untitled log"; touch(); }; te.onkeydown=e=>{ if(e.key==="Enter"){ te.blur(); } }; }
+  const sl=$("#saveLib"); if(sl) sl.onclick=saveToLibrary;
+  const ol=$("#openLib"); if(ol) ol.onclick=openLibrary;
+  const ns=$("#newSession"); if(ns) ns.onclick=()=>{ const dirty=S.session&&!S.session.saved&&((S.session.notes&&S.session.notes.length)); if(dirty){ if(!confirm("Start a new log? Unsaved marks will be lost — save to library first to keep them.")) return; } resetStudio(); };
+  const fi=$("#fileInput"); if(fi) fi.onchange=e=>handleFile(e.target.files[0]);
+
+  // ---- transport ----
+  const pb=$("#playBtn"); if(pb) pb.onclick=togglePlay;
+  const rt=$("#rateBtn"); if(rt) rt.onclick=cycleRate;
+  const po=$("#popVideo"); if(po) po.onclick=popoutVideo;
+  const tcc=$("#tcCur"); if(tcc){ tcc.onfocus=()=>tcc.select(); tcc.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); tcc.blur(); } else if(e.key==="Escape"){ setTcCur(audio.currentTime); tcc.blur(); } }; tcc.onblur=()=>{ if(!audio.src){ setTcCur(0); return; } const sec=Math.min(tcToSeconds(tcc.value, S.notes.fps), audio.duration||S.session.duration||0); seekTo(sec); }; }
+  const vs=$("#videoStage"); if(vs) vs.onclick=(e)=>{ if(e.target===audio||e.target===vs) togglePlay(); };
+  const ww=$("#waveWrap"); if(ww) ww.onclick=e=>{ if(!audio.src) return; const r=ww.getBoundingClientRect(); const f=clamp((e.clientX-r.left)/r.width,0,1); const dur=audio.duration||S.session.duration||0; const tclick=f*dur; let target=tclick; const ms=(S.session.notes||[]).filter(n=>n.mode==="media"); let best=Infinity; ms.forEach(n=>{ const nx=clamp((n.t||0)/dur,0,1)*r.width; if(Math.abs(nx-(e.clientX-r.left))<7 && Math.abs(nx-(e.clientX-r.left))<best){ best=Math.abs(nx-(e.clientX-r.left)); target=n.t; } }); seekTo(target); };
+
+  // ---- timecode notes ----
+  $$("[data-notemode]").forEach(b=>b.onclick=()=>{ if(b.dataset.notemode==="media" && !mediaAvailable()){ $("#fileInput").click(); return; } S.notes.mode=b.dataset.notemode; render(); });
+  const ni=$("#noteInput"); if(ni) ni.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault();
+    if(enterTimer){ clearTimeout(enterTimer); enterTimer=null; const tg=NOTE_TAGS.find(t=>t.icon==="0"); addNote(ni.value, tg?tg.id:null); }
+    else { const val=ni.value; enterTimer=setTimeout(()=>{ enterTimer=null; addNote(val,null); }, 240); }
+  } };
+  const naB=$("#noteAdd"); if(naB) naB.onclick=()=>{ const i=$("#noteInput"); addNote(i?i.value:"",null); };
+  $$("[data-qtag]").forEach(b=>b.onclick=()=>{ const i=$("#noteInput"); addNote(i?i.value:"", b.dataset.qtag); });
+  $$("[data-breaker]").forEach(b=>b.onclick=()=>addBreaker(b.dataset.breaker));
+  const tEdit=$("#tagsEdit"); if(tEdit) tEdit.onclick=()=>{ S.notes.editTags=true; render(); };
+  const tDone=$("#tagsDone"); if(tDone) tDone.onclick=()=>{ S.notes.editTags=false; render(); };
+  const tReset=$("#tagsReset"); if(tReset) tReset.onclick=()=>{ if(confirm("Reset all quick-tag names to their defaults?")){ S.db.tagLabels={}; Store.save(); render(); } };
+  $$("[data-taglabel]").forEach(inp=>{
+    const commit=()=>{ if(!S.db.tagLabels) S.db.tagLabels={}; const id=inp.dataset.taglabel, v=inp.value.trim(); const def=(NOTE_TAGS.find(t=>t.id===id)||{}).label;
+      if(!v||v===def) delete S.db.tagLabels[id]; else S.db.tagLabels[id]=v; Store.save(); };
+    inp.onblur=commit; inp.onkeydown=e=>{ if(e.key==="Enter"){ commit(); inp.blur(); } };
+  });
+  const midiC=$("#midiConnect"); if(midiC) midiC.onclick=connectMidi;
+  const midiP=$("#midiPort"); if(midiP) midiP.onchange=()=>selectMidiInput(midiP.value);
+  const tcM=$("#tcManual"); if(tcM){ tcM.oninput=()=>{ S.notes.manualTc=tcM.value; updateNoteReadout(); }; tcM.onkeydown=e=>{ if(e.key==="Enter"){ const i=$("#noteInput"); if(i) i.focus(); } }; }
+  const swT=$("#swToggle"); if(swT) swT.onclick=swToggle;
+  const swR=$("#swReset"); if(swR) swR.onclick=swReset;
+  $$("[data-noteseek]").forEach(b=>b.onclick=()=>seekTo(parseFloat(b.dataset.noteseek)));
+  $$("[data-noteedit]").forEach(inp=>{ inp.onchange=()=>editNote(inp.dataset.noteedit,inp.value); inp.onkeydown=e=>{ if(e.key==="Enter") inp.blur(); }; });
+  $$("[data-brklabel]").forEach(inp=>{ inp.onchange=()=>editBreakerLabel(inp.dataset.brklabel,inp.value); inp.onkeydown=e=>{ if(e.key==="Enter") inp.blur(); }; });
+  $$("[data-notedel]").forEach(b=>b.onclick=()=>delNote(b.dataset.notedel));
+  $$("[data-cueopen]").forEach(b=>b.onclick=()=>openCueModal(b.dataset.cueopen));
+  $$("[data-noteexpand]").forEach(b=>b.onclick=()=>openTextPop(b.dataset.noteexpand));
+  $$("[data-tcedit]").forEach(inp=>{
+    inp.onkeydown=e=>{ if(e.key==="Enter") inp.blur(); };
+    if(inp.classList.contains("jumpable")){
+      inp.onmousedown=(e)=>{ if(inp.readOnly){ e.preventDefault(); seekTo(parseFloat(inp.dataset.jumpsec)); inp.readOnly=false; inp.classList.add("armed"); clearTimeout(inp._t); inp._t=setTimeout(()=>{ if(document.activeElement!==inp){ inp.readOnly=true; inp.classList.remove("armed"); } },1600); } };
+      inp.onblur=()=>{ inp.readOnly=true; inp.classList.remove("armed"); editNoteTc(inp.dataset.tcedit, "media", inp.value); };
+    } else {
+      inp.onblur=()=>editNoteTc(inp.dataset.tcedit, inp.dataset.tcmode, inp.value);
+    }
+  });
+  $$("[data-tagchip]").forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); toggleTagMenu(b.dataset.tagchip); });
+  $$("[data-settag]").forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); const [id,tg]=b.dataset.settag.split("|"); setNoteTag(id,tg); });
+  $$("[data-imgadd]").forEach(b=>b.onclick=()=>attachNoteImage(b.dataset.imgadd));
+  $$("[data-imgview]").forEach(b=>b.onclick=()=>openImgViewer(b.dataset.imgview));
+  const nii=$("#noteImgInput"); if(nii) nii.onchange=e=>loadNoteImage(e.target.files[0]);
+  const nf=$("#notesFps"); if(nf) $$("button",nf).forEach(b=>b.onclick=()=>{ S.notes.fps=+b.dataset.fps; render(); });
+  const nCsv=$("#notesCsv"); if(nCsv) nCsv.onclick=()=>downloadNotes("csv");
+  const nEdl=$("#notesEdl"); if(nEdl) nEdl.onclick=()=>downloadNotes("edl");
+  const nMd=$("#notesMd"); if(nMd) nMd.onclick=()=>downloadNotes("md");
+  const nJson=$("#notesJson"); if(nJson) nJson.onclick=()=>downloadNotes("json");
+  const nImp=$("#notesImport"); if(nImp) nImp.onclick=()=>{ const inp=$("#importInput"); if(inp){ inp.value=""; inp.click(); } };
+  const impIn=$("#importInput"); if(impIn) impIn.onchange=e=>importNotes(e.target.files[0]);
+
+  // ---- live capture readout ----
+  if(noteReadoutTimer){ clearInterval(noteReadoutTimer); noteReadoutTimer=null; }
+  if(S.session){ updateNoteReadout(); noteReadoutTimer=setInterval(updateNoteReadout,300); }
+}
+
+function resetStudio(){ stopAudio(); S.session=newSession("notes"); wavePeaks=null; S.undo=[]; render(); }
+function stopAudio(){ try{audio.pause();}catch(e){} audio.removeAttribute("src"); audio.load(); S.playing=false; }
+
+function togglePlay(){ if(!audio.src) return; if(audio.paused){ audio.play(); } else { audio.pause(); } }
+function cycleRate(){ const rates=[1,1.25,1.5,2,0.75]; const i=rates.indexOf(S.rate); S.rate=rates[(i+1)%rates.length]; audio.playbackRate=S.rate; const b=$("#rateBtn"); if(b)b.textContent=S.rate+"×"; }
+
+/* ---------- modals: paste / reassign / collection ---------- */
+function startLog(){
+  S.session=newSession("notes");
+  S.session.title="Timecode log";
+  S.tab="notes";
+  if(S.notes.mode==="media") S.notes.mode="clock";
+  render();
+  setTimeout(()=>{ const i=$("#noteInput"); if(i) i.focus(); },0);
+}
+function openPasteModal(){
+  modal(`<div class="modal" style="max-width:520px">
+    <h3>Paste a transcript</h3>
+    <p>One line per caption. Optional formats are detected automatically:</p>
+    <textarea class="ta mono" id="pasteText" style="margin-top:14px;min-height:200px" placeholder="[00:00] Alex: Thanks for joining us today.
+[00:06] Sam: Happy to be here.
+Or just plain paragraphs — we'll time them for you."></textarea>
+    <div class="row"><button class="btn ghost" id="mClose">Cancel</button><button class="btn primary" id="mParse">Create transcript</button></div>
+  </div>`);
+  $("#mClose").onclick=closeModal;
+  $("#mParse").onclick=()=>{ const raw=$("#pasteText").value; if(raw.trim().length<3){ toast("Paste some text first."); return; }
+    const sess=parsePaste(raw); if(!sess){ toast("Couldn't parse that."); return; }
+    if(audio.src){ /* keep current audio? new paste = new session, drop audio */ } stopAudio(); wavePeaks=null;
+    S.session=sess; S.tab="summary"; closeModal(); render(); toast(`Parsed ${sess.segments.length} lines across ${sess.speakers.length} speaker${sess.speakers.length===1?"":"s"}`);
+  };
+}
+function openNewColl(){
+  modal(`<div class="modal" style="max-width:380px"><h3>New collection</h3><p>Group related transcripts together.</p>
+    <input class="modal-in" id="collN" placeholder="e.g. Q3 customer calls" />
+    <div class="row"><button class="btn ghost" id="mClose">Cancel</button><button class="btn primary" id="mMake">Create</button></div></div>`);
+  $("#mClose").onclick=closeModal;
+  $("#mMake").onclick=()=>{ const n=$("#collN").value.trim(); if(!n){toast("Name it first.");return;} S.db.collections.push({id:uid(),name:n}); Store.save(); closeModal(); render(); };
+}
+
+/* ---------- youtube ops ---------- */
+async function ytFetchInfo(){
+  const url=$("#ytUrl").value.trim(); if(!url){ toast("Paste a YouTube link."); return; }
+  S.yt.url=url; const id=ytId(url);
+  try{
+    const r=await fetch("https://www.youtube.com/oembed?url="+encodeURIComponent(url)+"&format=json");
+    if(r.ok){ const d=await r.json(); S.yt.info={title:d.title,author:d.author_name,thumbnail:d.thumbnail_url}; }
+    else throw new Error();
+  }catch(e){
+    if(id){ S.yt.info={title:"YouTube video",author:"",thumbnail:`https://img.youtube.com/vi/${id}/hqdefault.jpg`}; }
+    else { toast("Couldn't read that link."); return; }
+  }
+  render();
+}
+function ytToStudio(){
+  const raw=S.yt.transcript; const sess=parsePaste(raw); if(!sess){ toast("Couldn't parse the transcript."); return; }
+  sess.sourceType="youtube"; sess.title=S.yt.info?S.yt.info.title:"YouTube transcript"; sess.youtubeUrl=S.yt.url;
+  if(S.yt.summary) sess.summary=S.yt.summary;
+  stopAudio(); wavePeaks=null; S.session=sess; S.view="studio"; S.tab="summary"; render();
+  toast("Opened in Studio");
+}
+
+/* ============================================================
+   AUDIO EVENTS
+   ============================================================ */
+audio.addEventListener("play",()=>{ S.playing=true; updateTransportBtn(); syncPlayhead(); syncPop(); });
+audio.addEventListener("pause",()=>{ S.playing=false; updateTransportBtn(); cancelAnimationFrame(rafId); syncPop(); });
+audio.addEventListener("ended",()=>{ S.playing=false; updateTransportBtn(); syncPop(); });
+audio.addEventListener("seeked",()=>{ syncPop(); });
+audio.addEventListener("loadedmetadata",()=>{
+  const d=$("#tcDur"); if(d&&isFinite(audio.duration)){ S.session.duration=audio.duration; d.textContent=mediaTc(audio.duration); }
+  if(S.session){ const hasPic = audio.videoHeight>0; if(hasPic!==S.session.isVideo){ S.session.isVideo=hasPic; render(); return; } }
+  mountVideo(); drawWave(); drawRuler();
+});
+audio.addEventListener("timeupdate",()=>{ if(!S.playing){ setTcCur(audio.currentTime); drawWave(); updatePlayingSeg(); } });
+function updateTransportBtn(){
+  const pb=$("#playBtn"); if(!pb) return;
+  pb.innerHTML = S.playing
+    ? `<svg width="16" height="16" viewBox="0 0 16 16" fill="#fff"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>`
+    : `<svg width="16" height="16" viewBox="0 0 16 16" fill="#fff"><path d="M4 2.8v10.4l9-5.2-9-5.2z"/></svg>`;
+}
+
+/* ---------- global drag & drop ---------- */
+let dragDepth=0;
+window.addEventListener("dragenter",e=>{ e.preventDefault(); dragDepth++; const dz=$("#dropzone"); if(dz) dz.classList.add("over"); });
+window.addEventListener("dragover",e=>e.preventDefault());
+window.addEventListener("dragleave",e=>{ dragDepth--; if(dragDepth<=0){ const dz=$("#dropzone"); if(dz) dz.classList.remove("over"); } });
+window.addEventListener("drop",e=>{ e.preventDefault(); dragDepth=0; const dz=$("#dropzone"); if(dz) dz.classList.remove("over");
+  const f=e.dataTransfer.files[0]; if(f){ if(S.view!=="studio"){S.view="studio";} handleFile(f); } });
+
+window.addEventListener("resize",()=>{ if($("#waveCanvas")){ drawWave(); drawRuler(); } });
+window.addEventListener("keydown",(e)=>{
+  if(!(e.metaKey||e.ctrlKey)||e.altKey) return;
+  const typing=/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
+  const k=e.key.toLowerCase();
+  if(k==="z"){ if(typing) return; e.preventDefault(); doUndo(); return; }
+  if(!S.session) return;
+  if((k==="a"||k==="s"||k==="b")){ if(typing) return; e.preventDefault(); addBreaker(k==="a"?"act":k==="s"?"scene":"block"); return; }
+  if(e.key>="0"&&e.key<="9"){
+    const tg=NOTE_TAGS.find(t=>t.icon===e.key);
+    if(tg){ e.preventDefault(); const i=$("#noteInput"); addNote(i?i.value:"", tg.id); }
+  }
+});
+document.addEventListener("mousedown",(e)=>{
+  if(S.notes.tagMenuFor && !e.target.closest("[data-tagmenu],[data-tagchip]")){ S.notes.tagMenuFor=null; render(); }
+});
+
+/* ---------- boot ---------- */
+(async function boot(){
+  await Store.load();
+  render();
+})();
+</script>
+</body>
+</html>
